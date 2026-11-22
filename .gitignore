@@ -1,0 +1,9 @@
+# Personal health records and local source data
+raw_data/
+organized_data/
+data/
+參考資料/
+
+# Local and temporary files
+.check.js
+*.log

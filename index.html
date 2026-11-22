@@ -178,24 +178,24 @@
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       align-items: start;
     }
-    .anatomy-stage { min-width: 0; background: #102938; overflow: hidden; }
+    .anatomy-stage { min-width: 0; background: #f0ebe3; overflow: hidden; }
     .anatomy-map { display: block; width: 100%; height: clamp(360px, 37vw, 510px); }
-    .map-grid { fill: none; stroke: #91b9c3; stroke-dasharray: 2 8; opacity: .2; }
-    .map-skin { fill: url(#map-skin); stroke: #77a9b7; }
-    .map-contour { fill: none; stroke: #8cbdc6; stroke-width: .85; opacity: .45; }
+
+    .map-skin { fill: url(#map-skin); stroke: #967265; }
+    .map-contour { fill: none; stroke: #987569; stroke-width: .85; opacity: .45; }
     .map-organ { stroke: #e7c1ca; stroke-width: .55; }
     .map-deep { opacity: .78; stroke-dasharray: 1.5 1; }
     .map-etch, .map-detail-line { fill: none; stroke: #fff3ef; stroke-width: .8; stroke-linecap: round; opacity: .65; }
     .map-detail-line { stroke: #d7ecef; }
-    .map-orientation { fill: #bbd7dd; font-size: 9px; }
+    .map-orientation { fill: #665952; font-size: 9px; }
     .map-hit { fill: transparent; stroke: transparent; stroke-width: 1.4; }
-    .map-leader { fill: none; stroke: #91b8c4; }
-    .map-pin { fill: #a5d8da; stroke: #173745; }
-    .map-chip { fill: #254857; stroke: #577f8d; }
-    .map-label { fill: #effafa; font-size: 12px; font-weight: 650; pointer-events: none; }
+    .map-leader { fill: none; stroke: #8a796e; }
+    .map-pin { fill: #786356; stroke: #fffdf9; }
+    .map-chip { fill: #fffdf9; stroke: #b7a99d; }
+    .map-label { fill: #41362e; font-size: 12px; font-weight: 650; pointer-events: none; }
     #anatomy .anatomy-map [role="button"] { cursor: pointer; outline: none; }
-    .body-zone:is(:hover,:focus-visible) .map-hit { fill: #bcf2ee19; stroke: #9be8dc; }
-    .body-zone:is(:hover,:focus-visible) .map-chip { fill: #275b67; stroke: #b7f1e9; stroke-width: 1.5; }
+    .body-zone:is(:hover,:focus-visible) .map-hit { fill: #0d5c7210; stroke: #0d5c72; }
+    .body-zone:is(:hover,:focus-visible) .map-chip { fill: #e2eff2; stroke: #0d5c72; stroke-width: 1.5; }
     .anatomy-stage[data-region] :is(.body-zone,.map-orientation) { display: none; }
     .anatomy-stage[data-organ] .map-organ:not(.selected) { opacity: .55; }
     .anatomy-stage .map-organ:is(.selected,:hover,:focus-visible)[role="button"] {
@@ -203,7 +203,7 @@
     }
     .anatomy-stage-bar {
       display: flex; justify-content: space-between; padding: 10px 15px;
-      color: #c8dde1; border-top: 1px solid #355361; font-size: 12px;
+      color: #665952; border-top: 1px solid #dbd1c6; font-size: 12px;
     }
     #anatomy .zone-detail { min-height: 0; padding: clamp(16px,2vw,26px); border: 0; }
     #anatomy .zone-detail h3 { margin: 0 0 5px; color: var(--tide-ink); font-size: 22px; line-height: 1.35; }
@@ -251,23 +251,26 @@
 <template id="bodyArt">
 <svg class="anatomy-map" viewBox="0 0 380 440" role="group" aria-label="互動人體前視圖，畫面左側為人體右側">
   <defs>
-    <linearGradient id="map-skin" x2="100%" y2="80%"><stop stop-color="#315765"/><stop offset="1" stop-color="#152f3e"/></linearGradient>
+    <linearGradient id="map-skin" x2="100%" y2="80%"><stop stop-color="#f6e8da"/><stop offset=".55" stop-color="#ead2bf"/><stop offset="1" stop-color="#bf927d"/></linearGradient>
     <linearGradient id="map-rose" x2="95%" y2="95%"><stop stop-color="#f5bbb3"/><stop offset=".63" stop-color="#c57e90"/><stop offset="1" stop-color="#844a6e"/></linearGradient>
     <linearGradient id="map-heart" x2="85%" y2="100%"><stop stop-color="#ffb99f"/><stop offset=".5" stop-color="#df7475"/><stop offset="1" stop-color="#993e59"/></linearGradient>
     <linearGradient id="map-liver" x2="90%" y2="100%"><stop stop-color="#edb27d"/><stop offset="1" stop-color="#93515a"/></linearGradient>
     <linearGradient id="map-brain" x2="90%" y2="100%"><stop stop-color="#f2bdcf"/><stop offset="1" stop-color="#9e72ac"/></linearGradient>
-    <radialGradient id="map-light"><stop stop-color="#285465"/><stop offset="1" stop-color="#102938"/></radialGradient>
+    <radialGradient id="map-light"><stop stop-color="#fffdf9"/><stop offset="1" stop-color="#f0ebe3"/></radialGradient>
   </defs>
   <rect width="380" height="440" fill="url(#map-light)"/>
-  <path class="map-grid" d="M18 44h344M18 100h344M18 156h344M18 212h344M18 268h344M18 324h344M18 380h344M55 28v390M110 28v390M165 28v390M220 28v390M275 28v390M330 28v390"/>
   <g aria-hidden="true">
-    <path class="map-skin" d="M146 103c1 9-5 15-18 18-23 6-40 19-44 37l-13 54-19 48-12 14-5 16q-1 5 4 4l6-12-2 15q1 5 5 3l6-16 1 11q2 5 5 0l4-16 19-32 13-32 12-42c2 22 4 38-1 56-8 27-13 46-8 74l12 39 5 40-11 10q-8 8 1 10h26q7 0 7-8l1-38 6-52 14-27 14 27 6 52 1 38q0 8 7 8h26q9-2 1-10l-11-10 5-40 12-39c5-28 0-47-8-74-5-18-3-34-1-56l12 42 13 32 19 32 4 16q3 5 5 0l1-11 6 16q4 2 5-3l-2-15 6 12q5 1 4-4l-5-16-12-14-19-48-13-54c-4-18-21-31-44-37-13-3-19-9-18-18Z"/>
-    <path class="map-skin" d="M130 76q-9-5-7 8l7 12q4 14 19 23 11 6 22 0 15-9 19-23l7-12q2-13-7-8l1-12c0-23-13-39-31-39s-31 16-31 39Z"/>
-    <path class="map-contour" d="M102 155q21-27 51-22m65 22q-21-27-51-22M93 183l-16 61m150-61 16 61M112 233q-17 42-8 66m104-66q17 42 8 66M118 318q4 13 8 47m76-47q-4 13-8 47M139 94q5 10 21 16 16-6 21-16m-27 6q6 3 12 0"/>
+    <!-- Approximate adult proportion: 400 units standing height, 54 from crown to chin. -->
+    <path class="map-skin" d="M150 67 C151 75 148 80 141 84 C130 89 119 87 110 96 C102 104 101 118 99 132 L94 165 C92 178 86 192 82 209 L78 221 L70 233 L67 247 Q67 250 70 249 L75 239 L72 252 Q72 256 76 254 L81 240 L78 256 Q79 260 82 257 L88 242 L86 253 Q87 257 90 253 L96 237 L99 230 Q102 231 103 237 Q106 240 108 236 L106 224 Q105 221 101 218 L108 196 C116 179 120 170 121 159 L125 138 C127 154 129 165 127 177 C124 191 119 204 119 220 C119 239 122 260 125 276 L128 304 C128 311 126 320 126 330 C126 347 132 369 135 382 L137 401 Q136 408 129 414 Q125 418 130 421 L148 421 Q154 419 153 414 L153 398 L153 381 C155 366 159 341 156 323 Q154 315 155 303 C159 277 161 255 164 236 Q166 228 168 225 Q170 228 172 236 C175 255 177 277 181 303 Q182 315 180 323 C177 341 181 366 183 381 L183 398 L183 414 Q182 419 188 421 L206 421 Q211 418 207 414 Q200 408 199 401 L201 382 C204 369 210 347 210 330 C210 320 208 311 208 304 L211 276 C214 260 217 239 217 220 C217 204 212 191 209 177 C207 165 209 154 211 138 L215 159 C216 170 220 179 228 196 L235 218 Q231 221 230 224 L228 236 Q230 240 233 237 Q234 231 237 230 L240 237 L246 253 Q249 257 250 253 L248 242 L254 257 Q257 260 258 256 L255 240 L260 254 Q264 256 264 252 L261 239 L266 249 Q269 250 269 247 L266 233 L258 221 L254 209 C250 192 244 178 242 165 L237 132 C235 118 234 104 226 96 C217 87 206 89 195 84 C188 80 185 75 186 67Z"/>
+    <path class="map-skin map-head" d="M168 19 C154 19 146 30 146 44 L146 49 C141 47 141 54 144 59 L149 62 C152 68 158 73 168 74 C178 73 184 68 187 62 L192 59 C195 54 195 47 190 49 L190 44 C190 30 182 19 168 19Z"/>
+    <path class="map-contour" d="M117 104 Q135 90 153 91 M219 104 Q201 90 183 91 M108 125 Q103 145 102 158 M228 125 Q233 145 234 158 M96 170 Q94 184 89 202 M240 170 Q242 184 247 202 M133 186 Q124 205 127 223 M203 186 Q212 205 209 223 M133 242 Q137 275 137 294 M203 242 Q199 275 199 294 M132 314 Q139 319 144 314 M204 314 Q197 319 192 314 M137 333 Q140 360 143 380 M199 333 Q196 360 193 380 M164 61 Q168 64 172 61 M161 67 Q168 69 175 67"/>
+    <g transform="translate(64 2) scale(.65 .66)">
     <g class="map-organ" data-art-organ="brain">
       <path fill="url(#map-brain)" d="M158 45c-10-6-21 2-21 12-5 4-5 12 0 17 0 9 9 14 17 11l6-5 6 5c8 3 17-2 17-11 5-5 5-13 0-17 0-10-11-18-21-12l-2 3Z"/>
       <path class="map-etch" d="M160 48v31m-18-23q7-5 11 4m-16 7q9-3 13 3t8 2m-16 9q6 1 9-5m27-20q-7-5-11 4m16 7q-9-3-13 3t-8 2m16 9q-6 1-9-5"/>
     </g>
+    </g>
+    <g transform="translate(46.4 10) scale(.76 .67)">
     <path d="M156 113h8v18l15 12-4 5-15-12-15 12-4-5 15-12Z" fill="#9fc5cf"/>
     <g class="map-organ" data-art-organ="lung">
       <path fill="url(#map-rose)" d="M147 139c-5-12-18-4-26 7-12 15-15 39-13 55 1 10 11 11 23 6 15-6 21-13 22-24l-1-32Z"/>
@@ -282,6 +285,8 @@
       <path class="map-etch" d="M159 174q-3 11 5 18l10 11m-10-11-10-3m14 8 5-7"/>
     </g>
     <path class="map-contour" d="M110 216q25-15 49 0 24-15 51 0"/>
+    </g>
+    <g transform="translate(55 57) scale(.70625 .47)">
     <g class="map-organ map-deep" data-art-organ="kidney">
       <path fill="#ad85ac" d="M123 248c-10-3-17 7-17 18 0 10 6 18 12 16 5-2 7-7 5-12q-3-4 2-8c6-6 4-11-2-14Zm74-5c10-3 17 7 17 18 0 10-6 18-12 16-5-2-7-7-5-12q3-4-2-8c-6-6-4-11 2-14Z"/>
       <path class="map-etch" d="M113 269q5 4 8-2m86-3q-5 4-8-2"/>
@@ -301,19 +306,20 @@
     <g class="map-organ" data-art-organ="gallbladder"><path fill="#9cbe91" d="M144 234q-7 4-8 11-1 6 4 6 5-1 6-7l1-11Z"/></g>
     <g class="map-organ" data-art-organ="bladder"><path fill="#8cbacf" d="M148 326q-4 14 12 18 16-4 12-18-4-7-12-5-8-2-12 5Z"/><path class="map-etch" d="M152 327q8-4 16 0"/></g>
     <g class="map-organ" data-art-organ="prostate"><path fill="#ce9d99" d="M153 344q7-3 14 0 3 5-7 8-10-3-7-8Z"/></g>
-    <g class="map-orientation"><text x="72" y="111">人體右側</text><text x="209" y="111">人體左側</text></g>
+    </g>
+    <g class="map-orientation"><text x="72" y="80">人體右側</text><text x="224" y="80">人體左側</text></g>
   </g>
   <g class="body-zone" data-zone="head" tabindex="0" role="button" aria-label="頭部" aria-pressed="false">
-    <rect class="map-hit" x="120" y="22" width="80" height="101" rx="30"/><path class="map-leader" d="M194 63h60l12-13h15"/><circle class="map-pin" cx="194" cy="63" r="3"/>
-    <rect class="map-chip" x="281" y="33" width="65" height="34" rx="8"/><text class="map-label" x="297" y="55">頭部</text>
+    <rect class="map-hit" x="140" y="16" width="56" height="60" rx="24"/><path class="map-leader" d="M193 49h65l10-2h13"/><circle class="map-pin" cx="193" cy="49" r="3"/>
+    <rect class="map-chip" x="281" y="30" width="65" height="34" rx="8"/><text class="map-label" x="297" y="52">頭部</text>
   </g>
   <g class="body-zone" data-zone="chest" tabindex="0" role="button" aria-label="胸部" aria-pressed="false">
-    <rect class="map-hit" x="103" y="126" width="114" height="82" rx="20"/><path class="map-leader" d="M213 168h41l12-13h15"/><circle class="map-pin" cx="213" cy="168" r="3"/>
-    <rect class="map-chip" x="281" y="138" width="65" height="34" rx="8"/><text class="map-label" x="297" y="160">胸部</text>
+    <rect class="map-hit" x="122" y="91" width="92" height="59" rx="17"/><path class="map-leader" d="M211 124h48l10-4h12"/><circle class="map-pin" cx="211" cy="124" r="3"/>
+    <rect class="map-chip" x="281" y="103" width="65" height="34" rx="8"/><text class="map-label" x="297" y="125">胸部</text>
   </g>
   <g class="body-zone" data-zone="abdomen" tabindex="0" role="button" aria-label="腹部與骨盆" aria-pressed="false">
-    <rect class="map-hit" x="103" y="210" width="114" height="143" rx="20"/><path class="map-leader" d="M213 260h41l12 13h15"/><circle class="map-pin" cx="213" cy="260" r="3"/>
-    <rect class="map-chip" x="281" y="255" width="86" height="36" rx="8"/><text class="map-label" x="291" y="277">腹部／骨盆</text>
+    <rect class="map-hit" x="121" y="151" width="94" height="73" rx="18"/><path class="map-leader" d="M212 186h47l10 3h12"/><circle class="map-pin" cx="212" cy="186" r="3"/>
+    <rect class="map-chip" x="281" y="171" width="86" height="36" rx="8"/><text class="map-label" x="291" y="193">腹部／骨盆</text>
   </g>
 </svg>
 </template>
@@ -382,9 +388,9 @@
     };
     function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400)}
     const anatomyViews = {
-      head: '86 12 148 123',
-      chest: '85 117 150 99',
-      abdomen: '84 201 152 160'
+      head: '128 12 80 75',
+      chest: '109 85 118 73',
+      abdomen: '111 145 114 87'
     };
     let selectedRegion = null;
 
@@ -471,9 +477,9 @@
       const mount = $('#anatomyMount');
       const fragment = $('#bodyArt').content.cloneNode(true);
       mount.replaceChildren(fragment);
-      mount.insertAdjacentHTML('beforeend','<div class="anatomy-stage-bar"><span>人體前視圖</span><span>器官位置示意</span></div>');
+      mount.insertAdjacentHTML('beforeend','<div class="anatomy-stage-bar"><span>成人前視圖</span><span>器官位置示意</span></div>');
       const map = mount.querySelector('svg');
-      const artwork = map.querySelector('[data-art-organ]').parentElement;
+      const artwork = map.querySelector('[data-art-organ]').closest('[aria-hidden]');
       artwork.removeAttribute('aria-hidden');
       const activate = event => {
         const control = event.target.closest('[role="button"]');

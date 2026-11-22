@@ -171,7 +171,57 @@
     }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important;transition:none!important } }
     @media print { body { padding:0;background:white } .app { display:none!important } .cv-sheet { display:block!important } }
-</style>
+
+
+
+    #anatomy .dashboard-body {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .anatomy-stage { min-width: 0; background: #102938; overflow: hidden; }
+    .anatomy-map { display: block; width: 100%; height: clamp(360px, 37vw, 510px); }
+    .map-grid { fill: none; stroke: #91b9c3; stroke-dasharray: 2 8; opacity: .2; }
+    .map-skin { fill: url(#map-skin); stroke: #77a9b7; }
+    .map-contour { fill: none; stroke: #8cbdc6; stroke-width: .85; opacity: .45; }
+    .map-organ { stroke: #e7c1ca; stroke-width: .55; }
+    .map-deep { opacity: .78; stroke-dasharray: 1.5 1; }
+    .map-etch, .map-detail-line { fill: none; stroke: #fff3ef; stroke-width: .8; stroke-linecap: round; opacity: .65; }
+    .map-detail-line { stroke: #d7ecef; }
+    .map-orientation { fill: #bbd7dd; font-size: 9px; }
+    .map-hit { fill: transparent; stroke: transparent; stroke-width: 1.4; }
+    .map-leader { fill: none; stroke: #91b8c4; }
+    .map-pin { fill: #a5d8da; stroke: #173745; }
+    .map-chip { fill: #254857; stroke: #577f8d; }
+    .map-label { fill: #effafa; font-size: 12px; font-weight: 650; pointer-events: none; }
+    #anatomy .anatomy-map [role="button"] { cursor: pointer; outline: none; }
+    .body-zone:is(:hover,:focus-visible) .map-hit { fill: #bcf2ee19; stroke: #9be8dc; }
+    .body-zone:is(:hover,:focus-visible) .map-chip { fill: #275b67; stroke: #b7f1e9; stroke-width: 1.5; }
+    .anatomy-stage[data-region] :is(.body-zone,.map-orientation) { display: none; }
+    .anatomy-stage[data-organ] .map-organ:not(.selected) { opacity: .55; }
+    .anatomy-stage .map-organ:is(.selected,:hover,:focus-visible)[role="button"] {
+      opacity: 1; stroke: #effefb; stroke-width: 1.1; filter: drop-shadow(0 0 2px #ccefeb);
+    }
+    .anatomy-stage-bar {
+      display: flex; justify-content: space-between; padding: 10px 15px;
+      color: #c8dde1; border-top: 1px solid #355361; font-size: 12px;
+    }
+    #anatomy .zone-detail { min-height: 0; padding: clamp(16px,2vw,26px); border: 0; }
+    #anatomy .zone-detail h3 { margin: 0 0 5px; color: var(--tide-ink); font-size: 22px; line-height: 1.35; }
+    #anatomy .zone-detail p { color: var(--tide-ink2); line-height: 1.55; }
+    #anatomy .organ-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    #anatomy .organ-btn { padding: 9px 11px; min-height: 48px; }
+    #anatomy .organ-btn small { color: var(--tide-ink2); }
+    #anatomy .body-breadcrumb button { min-height: 32px; color: var(--tide-primary700); }
+    .anatomy-records { list-style: none; margin: 0; padding: 0; }
+    .anatomy-records li { border-top: 1px solid var(--tide-line); padding: 10px 0; }
+    .anatomy-records time { color: var(--tide-ink3); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 8px; }
+    .anatomy-records p { font-size: 13px; margin: 4px 0; }
+    @media (max-width: 900px) {
+      #anatomy .dashboard-body { grid-template-columns: 1fr; }
+      .anatomy-map { height: clamp(315px,93vw,420px); }
+    }
+  </style>
+
 </head>
 <body>
   <div class="app">
@@ -198,6 +248,75 @@
   </div>
   <div class="cv-sheet"><h1>Personal Health CV｜虛擬患者示範</h1><div class="cv-meta">此頁只展示前端架構與互動元件，未載入個人健檢資料。</div><div class="cv-grid"><div><h2>示範數值</h2><p>血壓、血糖、血液趨勢與影像索引皆使用虛擬資料。</p></div><div><h2>示範狀態</h2><p>以正常、追蹤、異常三色狀態展示閱讀流程。</p></div></div></div><div class="report-modal-wrap" id="reportModal" aria-hidden="true"><article class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle"><div class="report-modal-head"><div><div class="report-modal-kicker">整理後的檢查報告</div><h2 id="reportModalTitle">檢查報告</h2><div class="report-modal-date" id="reportModalDate"></div></div><button class="report-close" id="closeReportModal" type="button" aria-label="關閉報告">×</button></div><dl class="report-fields"><dt>檢查日期</dt><dd id="reportFieldDate"></dd><dt>檢查項目</dt><dd id="reportFieldExam"></dd><dt>檢查結果</dt><dd id="reportFieldResult"></dd></dl><h3 class="report-section-title">完整報告內容</h3><div class="report-body" id="reportBody"></div><p class="report-note">此頁為從目前檢查資料整理的閱讀版，診斷與後續處置仍請以原始報告及醫師判讀為準。</p></article></div>
   <div class="toast" id="toast"></div>
+<template id="bodyArt">
+<svg class="anatomy-map" viewBox="0 0 380 440" role="group" aria-label="互動人體前視圖，畫面左側為人體右側">
+  <defs>
+    <linearGradient id="map-skin" x2="100%" y2="80%"><stop stop-color="#315765"/><stop offset="1" stop-color="#152f3e"/></linearGradient>
+    <linearGradient id="map-rose" x2="95%" y2="95%"><stop stop-color="#f5bbb3"/><stop offset=".63" stop-color="#c57e90"/><stop offset="1" stop-color="#844a6e"/></linearGradient>
+    <linearGradient id="map-heart" x2="85%" y2="100%"><stop stop-color="#ffb99f"/><stop offset=".5" stop-color="#df7475"/><stop offset="1" stop-color="#993e59"/></linearGradient>
+    <linearGradient id="map-liver" x2="90%" y2="100%"><stop stop-color="#edb27d"/><stop offset="1" stop-color="#93515a"/></linearGradient>
+    <linearGradient id="map-brain" x2="90%" y2="100%"><stop stop-color="#f2bdcf"/><stop offset="1" stop-color="#9e72ac"/></linearGradient>
+    <radialGradient id="map-light"><stop stop-color="#285465"/><stop offset="1" stop-color="#102938"/></radialGradient>
+  </defs>
+  <rect width="380" height="440" fill="url(#map-light)"/>
+  <path class="map-grid" d="M18 44h344M18 100h344M18 156h344M18 212h344M18 268h344M18 324h344M18 380h344M55 28v390M110 28v390M165 28v390M220 28v390M275 28v390M330 28v390"/>
+  <g aria-hidden="true">
+    <path class="map-skin" d="M146 103c1 9-5 15-18 18-23 6-40 19-44 37l-13 54-19 48-12 14-5 16q-1 5 4 4l6-12-2 15q1 5 5 3l6-16 1 11q2 5 5 0l4-16 19-32 13-32 12-42c2 22 4 38-1 56-8 27-13 46-8 74l12 39 5 40-11 10q-8 8 1 10h26q7 0 7-8l1-38 6-52 14-27 14 27 6 52 1 38q0 8 7 8h26q9-2 1-10l-11-10 5-40 12-39c5-28 0-47-8-74-5-18-3-34-1-56l12 42 13 32 19 32 4 16q3 5 5 0l1-11 6 16q4 2 5-3l-2-15 6 12q5 1 4-4l-5-16-12-14-19-48-13-54c-4-18-21-31-44-37-13-3-19-9-18-18Z"/>
+    <path class="map-skin" d="M130 76q-9-5-7 8l7 12q4 14 19 23 11 6 22 0 15-9 19-23l7-12q2-13-7-8l1-12c0-23-13-39-31-39s-31 16-31 39Z"/>
+    <path class="map-contour" d="M102 155q21-27 51-22m65 22q-21-27-51-22M93 183l-16 61m150-61 16 61M112 233q-17 42-8 66m104-66q17 42 8 66M118 318q4 13 8 47m76-47q-4 13-8 47M139 94q5 10 21 16 16-6 21-16m-27 6q6 3 12 0"/>
+    <g class="map-organ" data-art-organ="brain">
+      <path fill="url(#map-brain)" d="M158 45c-10-6-21 2-21 12-5 4-5 12 0 17 0 9 9 14 17 11l6-5 6 5c8 3 17-2 17-11 5-5 5-13 0-17 0-10-11-18-21-12l-2 3Z"/>
+      <path class="map-etch" d="M160 48v31m-18-23q7-5 11 4m-16 7q9-3 13 3t8 2m-16 9q6 1 9-5m27-20q-7-5-11 4m16 7q-9-3-13 3t-8 2m16 9q-6 1-9-5"/>
+    </g>
+    <path d="M156 113h8v18l15 12-4 5-15-12-15 12-4-5 15-12Z" fill="#9fc5cf"/>
+    <g class="map-organ" data-art-organ="lung">
+      <path fill="url(#map-rose)" d="M147 139c-5-12-18-4-26 7-12 15-15 39-13 55 1 10 11 11 23 6 15-6 21-13 22-24l-1-32Z"/>
+      <path fill="url(#map-rose)" d="M173 139c5-12 18-4 26 7 12 15 15 39 13 55-1 10-11 11-23 6-7-4-6-8-2-14 5-8 1-15-6-16-8-2-12-10-12-22Z"/>
+      <path class="map-etch" d="M110 181q21-3 38-14m-35 29q17-3 32-21m63 20q-8-3-15-11"/>
+      <path class="map-detail-line" d="M151 149l-12 12-6 16-14 7m20-23-12-6m6 22 3 9-10 11m43-48 12 12 6 9 14 14m-20-23 13-6"/>
+    </g>
+    <g class="map-organ" data-art-organ="heart">
+      <path fill="none" stroke="#83a3c5" stroke-width="5" d="M155 179v-26m4 14q8-11 18-9"/>
+      <path fill="none" stroke="#df8b8e" stroke-width="5" d="M165 179v-21q1-10 10-8l7 2"/>
+      <path fill="url(#map-heart)" d="M158 168c-11-2-16 10-13 19 4 13 18 17 35 22 0-10-2-19-7-28-4-9-9-12-15-13Z"/>
+      <path class="map-etch" d="M159 174q-3 11 5 18l10 11m-10-11-10-3m14 8 5-7"/>
+    </g>
+    <path class="map-contour" d="M110 216q25-15 49 0 24-15 51 0"/>
+    <g class="map-organ map-deep" data-art-organ="kidney">
+      <path fill="#ad85ac" d="M123 248c-10-3-17 7-17 18 0 10 6 18 12 16 5-2 7-7 5-12q-3-4 2-8c6-6 4-11-2-14Zm74-5c10-3 17 7 17 18 0 10-6 18-12 16-5-2-7-7-5-12q3-4-2-8c-6-6-4-11 2-14Z"/>
+      <path class="map-etch" d="M113 269q5 4 8-2m86-3q-5 4-8-2"/>
+    </g>
+    <g class="map-organ" data-art-organ="spleen"><path fill="#b681ab" d="M200 220q12-4 11 11-2 21-12 16c-5-2-6-20 1-27Z"/></g>
+    <g class="map-organ map-deep" data-art-organ="pancreas"><path fill="#ebbb87" d="M157 255q13-12 37-12 8 1 2 6c-12 5-24 6-29 12q-7 4-10-6Z"/></g>
+    <g class="map-organ" data-art-organ="gi">
+      <path fill="url(#map-rose)" d="M171 211q-3 10 4 12c5 1 8-5 16-2 12 5 9 21-4 27-10 4-20 2-25 9l-7-2c3-8 9-10 12-16 4-7-6-12-3-20Z"/>
+      <path fill="#d18a83" d="M135 269q23-5 47 0l8 28-24 20-29-5-11-26Z"/>
+      <path fill="none" stroke="#c27c83" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M126 303v-31q0-9 9-9l46 1q10 0 10 9v28q-1 8-11 8-14 0-15 11"/>
+      <path class="map-etch" d="M132 273q14 8 30 2 23-6 19 4-4 8-24 4-28-3-21 5 5 6 24 4 20-4 17 4-2 5-15 6-12 1-16 5m-20-30v23m51 9q-10 2-11 7"/>
+    </g>
+    <g class="map-organ" data-art-organ="liver">
+      <path fill="url(#map-liver)" d="M112 217c10-8 28-10 43-7l22 6c-2 9-13 12-23 15-13 4-22 14-36 16-9 0-13-19-6-30Z"/>
+      <path class="map-etch" d="M150 211q0 11 5 19m-38-10q8-5 21-6"/>
+    </g>
+    <g class="map-organ" data-art-organ="gallbladder"><path fill="#9cbe91" d="M144 234q-7 4-8 11-1 6 4 6 5-1 6-7l1-11Z"/></g>
+    <g class="map-organ" data-art-organ="bladder"><path fill="#8cbacf" d="M148 326q-4 14 12 18 16-4 12-18-4-7-12-5-8-2-12 5Z"/><path class="map-etch" d="M152 327q8-4 16 0"/></g>
+    <g class="map-organ" data-art-organ="prostate"><path fill="#ce9d99" d="M153 344q7-3 14 0 3 5-7 8-10-3-7-8Z"/></g>
+    <g class="map-orientation"><text x="72" y="111">人體右側</text><text x="209" y="111">人體左側</text></g>
+  </g>
+  <g class="body-zone" data-zone="head" tabindex="0" role="button" aria-label="頭部" aria-pressed="false">
+    <rect class="map-hit" x="120" y="22" width="80" height="101" rx="30"/><path class="map-leader" d="M194 63h60l12-13h15"/><circle class="map-pin" cx="194" cy="63" r="3"/>
+    <rect class="map-chip" x="281" y="33" width="65" height="34" rx="8"/><text class="map-label" x="297" y="55">頭部</text>
+  </g>
+  <g class="body-zone" data-zone="chest" tabindex="0" role="button" aria-label="胸部" aria-pressed="false">
+    <rect class="map-hit" x="103" y="126" width="114" height="82" rx="20"/><path class="map-leader" d="M213 168h41l12-13h15"/><circle class="map-pin" cx="213" cy="168" r="3"/>
+    <rect class="map-chip" x="281" y="138" width="65" height="34" rx="8"/><text class="map-label" x="297" y="160">胸部</text>
+  </g>
+  <g class="body-zone" data-zone="abdomen" tabindex="0" role="button" aria-label="腹部與骨盆" aria-pressed="false">
+    <rect class="map-hit" x="103" y="210" width="114" height="143" rx="20"/><path class="map-leader" d="M213 260h41l12 13h15"/><circle class="map-pin" cx="213" cy="260" r="3"/>
+    <rect class="map-chip" x="281" y="255" width="86" height="36" rx="8"/><text class="map-label" x="291" y="277">腹部／骨盆</text>
+  </g>
+</svg>
+</template>
   <script>
     const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
     const toast=$('#toast');
@@ -259,13 +378,126 @@
     const bodyZones={
       head:{label:'頭部',intro:'頭部檢查會從腦部、眼睛、耳鼻喉與甲狀腺開始。',organs:[['brain','腦部',['腦部','腦']],['eyes','眼睛',['眼睛','視力','眼壓','眼底']],['ent','耳鼻喉',['耳鼻喉','聽力','鼻竇','喉']],['thyroid','甲狀腺',['甲狀腺','TSH','Free T4']]]},
       chest:{label:'胸部',intro:'胸部檢查集中在心臟、肺部與乳房，適合先看影像與功能檢查。',organs:[['heart','心臟',['心臟','心電圖','心肌','Holter']],['lung','肺部',['肺部','胸腔','肺功能']],['breast','乳房',['乳房']]]},
-      abdomen:{label:'腹部',intro:'腹部檢查涵蓋肝膽胰、胃腸、腎臟、膀胱、攝護腺與脾臟。',organs:[['liver','肝臟',['肝臟','肝功能']],['gallbladder','膽囊',['膽囊','膽道','肝膽']],['pancreas','胰臟',['胰臟','澱粉酶']],['gi','胃腸',['胃腸','胃鏡','大腸鏡','糞便']],['kidney','腎臟',['腎臟','Creatinine','eGFR']],['bladder','膀胱',['膀胱','尿液']],['prostate','攝護腺',['攝護腺','PSA','MRI']],['spleen','脾臟',['脾臟','血球']]]}
+      abdomen:{label:'腹部與骨盆',intro:'選擇器官查看紀錄。腎臟與胰臟以較淡的色彩表示較深的位置。',organs:[['liver','肝臟',['肝臟','肝功能']],['gallbladder','膽囊',['膽囊','膽道','肝膽']],['pancreas','胰臟',['胰臟','澱粉酶']],['gi','胃腸',['胃腸','胃鏡','大腸鏡','糞便']],['kidney','腎臟',['腎臟','Creatinine','eGFR']],['bladder','膀胱',['膀胱','尿液']],['prostate','攝護腺',['攝護腺','PSA']],['spleen','脾臟',['脾臟']]]}
     };
     function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400)}
-    function findZoneEvents(keywords){return examEvents.filter(item=>item.tags&&item.tags.some(tag=>keywords.some(word=>tag.includes(word))));}
-    function previewZone(zone){const data=bodyZones[zone];if(!data)return;const detail=$('#zoneDetail');detail.querySelector('.zone-kicker').textContent='Body map · '+data.label;detail.querySelector('h2').textContent=`${data.label}檢查`;detail.querySelector('p').textContent=data.intro+' 點擊部位查看器官。'}
-    function renderZone(zone,organId){const data=bodyZones[zone];if(!data)return;$$('.body-zone').forEach(el=>el.classList.toggle('active',el.dataset.zone===zone));$$('.organ-btn').forEach(el=>el.classList.toggle('active',el.dataset.zone===zone));const detail=$('#zoneDetail');const organ=organId?data.organs.find(item=>item[0]===organId):null;if(organ){const items=findZoneEvents(organ[2]);const grouped=[...new Set(items.map(item=>item.title))];detail.innerHTML=`<div class="body-breadcrumb"><button data-back-zone="${zone}">${data.label}</button><span>／</span><strong>${organ[1]}</strong></div><div class="zone-kicker">Organ detail</div><h2>${organ[1]}</h2><p>${items.length?`已找到 ${items.length} 筆相關紀錄，按檢查名稱整理。`:'目前沒有對應的實際紀錄；載入虛擬患者可測試完整狀態。'}</p><div class="exam-chip-row">${grouped.length?grouped.map(name=>{const count=items.filter(item=>item.title===name).length;return `<span class="exam-chip">${name} · ${count} 次</span>`}).join(''):'<span class="exam-chip">尚無檢查紀錄</span>'}</div><div class="organ-detail"><h3>檢查摘要</h3>${items.slice(0,5).map(item=>`<p style="margin:8px 0;font-size:12px"><b>${item.date.replaceAll('-','.')}</b>　${item.title}<br/><span style="color:var(--muted)">${item.note}</span></p>`).join('')}</div>`;detail.querySelector('[data-back-zone]').onclick=()=>renderZone(zone)}else{detail.innerHTML=`<div class="body-breadcrumb"><strong>${data.label}</strong></div><div class="zone-kicker">Body map · ${data.label}</div><h2>${data.label}的器官</h2><p>${data.intro}</p><div class="organ-list">${data.organs.map(item=>{const count=findZoneEvents(item[2]).length;return `<button class="organ-btn" data-organ="${item[0]}"><strong>${item[1]}</strong><small>${item[2].slice(0,3).join('、')}</small>${count?`<em>${count} 筆紀錄</em>`:'<em style="color:var(--muted)">尚無目前資料</em>'}</button>`}).join('')}</div>`;detail.querySelectorAll('[data-organ]').forEach(btn=>btn.onclick=()=>renderZone(zone,btn.dataset.organ))}}
-    function initBodyMap(){$$('.body-zone').forEach(el=>{el.addEventListener('mouseenter',()=>previewZone(el.dataset.zone));el.addEventListener('focus',()=>previewZone(el.dataset.zone));el.addEventListener('click',()=>renderZone(el.dataset.zone));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renderZone(el.dataset.zone)}})});$$('.organ-btn[data-zone]').forEach(btn=>{btn.onclick=()=>renderZone(btn.dataset.zone);btn.addEventListener('mouseenter',()=>previewZone(btn.dataset.zone))})}
+    const anatomyViews = {
+      head: '86 12 148 123',
+      chest: '85 117 150 99',
+      abdomen: '84 201 152 160'
+    };
+    let selectedRegion = null;
+
+    function findZoneEvents(keywords) {
+      return examEvents.filter(item => item.tags?.some(tag => keywords.some(word => tag.includes(word))))
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderZone(region, organId = null, focus = false) {
+      selectedRegion = region;
+      const stage = $('#anatomyMount');
+      const map = stage.querySelector('svg');
+      const detail = $('#zoneDetail');
+      const data = bodyZones[region];
+      const organ = data?.organs.find(entry => entry[0] === organId);
+      if (data) stage.dataset.region = region;
+      else delete stage.dataset.region;
+      if (map.querySelector('[data-art-organ="'+organId+'"]')) stage.dataset.organ = organId;
+      else delete stage.dataset.organ;
+
+      map.setAttribute('viewBox', anatomyViews[region] || '0 0 380 440');
+      map.querySelectorAll('.body-zone').forEach(control => {
+        control.tabIndex = data ? -1 : 0;
+        control.setAttribute('aria-pressed', String(control.dataset.zone === region));
+      });
+      map.querySelectorAll('[data-art-organ]').forEach(part => {
+        const key = part.dataset.artOrgan;
+        const entry = data?.organs.find(item => item[0] === key);
+        part.classList.toggle('selected', key === organId);
+        if (entry) {
+          part.setAttribute('role', 'button');
+          part.setAttribute('tabindex', '0');
+          part.setAttribute('aria-label', entry[1]);
+          part.setAttribute('aria-pressed', String(key === organId));
+        } else {
+          for (const attr of ['role','tabindex','aria-label','aria-pressed']) part.removeAttribute(attr);
+        }
+      });
+
+      if (!data) {
+        detail.innerHTML = '<h3>選擇身體部位</h3><p>從人體圖或下方選單進入，查看器官與歷次檢查。</p><div class="organ-list">'+
+          Object.entries(bodyZones).map(([key, item]) => '<button type="button" class="organ-btn" data-zone="'+key+'"><strong>'+item.label+'</strong></button>').join('')+'</div>';
+      } else {
+        const back = '<div class="body-breadcrumb"><button type="button" data-return="overview">← 全身</button>'+
+          (organ ? '<span aria-hidden="true">／</span><button type="button" data-return="region">'+data.label+'</button>' : '')+'</div>';
+        if (organ) {
+          const records = findZoneEvents(organ[2]);
+          detail.innerHTML = back+'<h3 tabindex="-1">'+organ[1]+'</h3><p>'+
+            (records.length ? records.length+' 筆示範紀錄，依日期由新到舊。' : '示範資料中沒有這個器官的檢查紀錄。')+
+            '</p><ul class="anatomy-records"></ul>';
+          const list = detail.querySelector('ul');
+          for (const record of records) {
+            const row = document.createElement('li');
+            const date = document.createElement('time');
+            date.dateTime = record.date;
+            date.textContent = record.date;
+            const report = document.createElement('button');
+            report.type = 'button';
+            report.className = 'tide-report-link';
+            report.textContent = record.title;
+            report.onclick = () => openDashboardReport(record);
+            const summary = document.createElement('p');
+            summary.textContent = record.note;
+            row.append(date, report, summary);
+            list.append(row);
+          }
+        } else {
+          detail.innerHTML = back+'<h3 tabindex="-1">'+data.label+'</h3><p>'+data.intro+'</p><div class="organ-list">'+
+            data.organs.map(([id,label,keywords]) => {
+              const count = findZoneEvents(keywords).length;
+              return '<button type="button" class="organ-btn" data-organ="'+id+'"><strong>'+label+'</strong><small>'+
+                (count ? count+' 筆紀錄' : '暫無紀錄')+'</small></button>';
+            }).join('')+'</div>';
+        }
+      }
+
+      if (focus) {
+        if (data) detail.querySelector('h3').focus({preventScroll:true});
+        else detail.querySelector('[data-zone]').focus({preventScroll:true});
+      }
+    }
+
+    function initBodyMap() {
+      const mount = $('#anatomyMount');
+      const fragment = $('#bodyArt').content.cloneNode(true);
+      mount.replaceChildren(fragment);
+      mount.insertAdjacentHTML('beforeend','<div class="anatomy-stage-bar"><span>人體前視圖</span><span>器官位置示意</span></div>');
+      const map = mount.querySelector('svg');
+      const artwork = map.querySelector('[data-art-organ]').parentElement;
+      artwork.removeAttribute('aria-hidden');
+      const activate = event => {
+        const control = event.target.closest('[role="button"]');
+        if (!control) return;
+        if (control.dataset.zone) renderZone(control.dataset.zone, null, true);
+        else if (control.dataset.artOrgan) renderZone(selectedRegion, control.dataset.artOrgan, true);
+      };
+      map.addEventListener('click', activate);
+      map.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        activate(event);
+      });
+      $('#zoneDetail').addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.zone) renderZone(button.dataset.zone, null, true);
+        if (button.dataset.organ) renderZone(selectedRegion, button.dataset.organ, true);
+        if (button.dataset.return === 'overview') renderZone(null, null, true);
+        if (button.dataset.return === 'region') renderZone(selectedRegion, null, true);
+      });
+      renderZone(null);
+    }
+
     function renderTimeline(target){const sorted=[...examEvents].sort((a,b)=>b.date.localeCompare(a.date));target.innerHTML=sorted.map(item=>`<div class="event"><div class="event-date">${item.date.replaceAll('-','.')}</div><div class="dot ${item.tone||''}"></div><div class="event-card"><div class="event-title">${item.title}</div><div class="event-meta">${item.tags.map(t=>`<span class="tag ${item.tone==='warn'?'amber':''}">${t}</span>`).join('')}</div><div class="event-note">${item.note}</div></div></div>`).join('');if($('#recordCountLabel'))$('#recordCountLabel').textContent=`共 ${sorted.length} 筆，含影像／功能檢查`}
     function renderCv(){const box=$('#cvExamGrid');if(!box)return;const source=demoMode?examEvents:imagingEvents;box.innerHTML=source.map(item=>`<div class="cv-exam ${item.tone||''}"><strong>${item.title}</strong><small>${item.date.replaceAll('-','.')}</small><span>${item.note}</span></div>`).join('')+(demoMode?'':`<div class="cv-exam"><strong>歷年血液／健檢數據</strong><small>2022–2026 · ${bloodDates.length} 個日期</small><span>包含 CBC、血糖、HbA1c、腎功能、尿酸與血壓；完整逐年資料已納入時間軸。</span></div>`)}
     function renderAll(){renderTimeline($('#timelineAll'))}
@@ -284,7 +516,7 @@
     function setupDashboard(){
       const view=$('#overviewView');if(!view||view.dataset.dashboardReady)return;view.dataset.dashboardReady='true';
       view.className='content dashboard-page';
-      view.innerHTML='<div class="hero"><div><h1>Health Dashboard</h1><p>虛擬患者的健康檢查、歷次趨勢與報告索引。</p></div><button class="primary" id="dashboardPrint">列印 Dashboard</button></div><div class="dashboard-cards"><article class="dashboard-card"><label>檢查紀錄</label><strong id="dashRecordCount">—</strong><small>影像／功能檢查</small></article><article class="dashboard-card"><label>檢查分類</label><strong>3</strong><small>頭 · 胸 · 腹</small></article><article class="dashboard-card"><label>異常檢查</label><strong id="dashAbnormalCount">—</strong><small>需要確認或追蹤</small></article><article class="dashboard-card"><label>最近檢查</label><strong>2026.10</strong><small>胸腔 X 光 · MRI</small></article><article class="dashboard-card"><label>資料期間</label><strong>5 年</strong><small>2022–2026</small></article></div><section class="dashboard-section"><div class="dashboard-section-head"><h2>動態生理指標追蹤</h2><span>每張圖代表一種指標 · 全部歷史資料</span></div><div class="dashboard-metrics" id="dashboardMetrics"></div></section><div class="dashboard-lower"><section class="dashboard-section"><div class="dashboard-section-head"><h2>待追蹤與異常事項</h2><span id="dashAlertSummary">依檢查結論分類</span></div><div class="dashboard-archive"><table class="dashboard-table"><thead><tr><th>檢查日期</th><th>檢查項目</th><th>檢查結果</th><th>狀態</th></tr></thead><tbody id="dashboardAlerts"></tbody></table></div></section><section class="dashboard-section"><div class="dashboard-section-head"><h2>健康紀錄索引</h2><span>依日期由新到舊</span></div><div class="dashboard-archive"><table class="dashboard-table"><thead><tr><th>日期</th><th>檢查</th><th>部位</th></tr></thead><tbody id="dashboardArchive"></tbody></table></div></section></div><section class="dashboard-section"><div class="dashboard-section-head"><h2>身體部位與檢查</h2><span>點擊部位查看器官</span></div><div class="dashboard-body"><div class="body-stage"><svg class="body-svg infographic-body" viewBox="0 0 560 440" role="img" aria-label="互動式醫療人體器官資訊圖"><rect class="info-canvas" x="0" y="0" width="560" height="440" rx="8"/><g class="infographic-silhouette" aria-hidden="true"><circle cx="116" cy="69" r="25"/><path d="M101 96Q116 88 131 96L143 112 157 154 149 194 145 252 137 304 131 381 117 381 111 304 104 381 90 381 84 304 77 252 73 194 65 154 75 112Z"/><path d="M73 125L50 196 61 209 82 157M159 125L182 196 171 209 150 157"/><path d="M95 379L82 425 105 425 116 381 127 425 150 425 137 379"/></g><g class="body-zone" data-zone="head" tabindex="0" role="button" aria-label="頭部"><circle class="zone-fill zone-head" cx="116" cy="69" r="30"/><text class="zone-label" x="116" y="74" text-anchor="middle">頭</text></g><g class="body-zone" data-zone="chest" tabindex="0" role="button" aria-label="胸部"><path class="zone-fill zone-chest" d="M74 115Q116 99 158 115L151 205Q116 220 81 205Z"/><text class="zone-label" x="116" y="165" text-anchor="middle">胸</text></g><g class="body-zone" data-zone="abdomen" tabindex="0" role="button" aria-label="腹部"><path class="zone-fill zone-abdomen" d="M81 207Q116 221 151 207L142 283Q116 297 90 283Z"/><text class="zone-label" x="116" y="253" text-anchor="middle">腹</text></g><g class="info-callouts"><path d="M135 69H210M151 135H225M151 177H240M141 236H225M139 265H245M136 290H230"/><circle class="info-node" cx="236" cy="69" r="20"/><text class="node-icon" x="236" y="75" text-anchor="middle">●</text><text class="info-title" x="270" y="64">BRAIN</text><text class="info-copy" x="270" y="78">腦部檢查與影像紀錄</text><circle class="info-node" cx="251" cy="135" r="20"/><text class="node-icon" x="251" y="141" text-anchor="middle">♥</text><text class="info-title" x="285" y="130">HEART</text><text class="info-copy" x="285" y="144">心臟功能與心電圖</text><circle class="info-node" cx="266" cy="177" r="20"/><text class="node-icon" x="266" y="183" text-anchor="middle">◐</text><text class="info-title" x="300" y="172">LUNG</text><text class="info-copy" x="300" y="186">肺部影像與肺功能</text><circle class="info-node" cx="251" cy="236" r="20"/><text class="node-icon" x="251" y="242" text-anchor="middle">◒</text><text class="info-title" x="285" y="231">GASTRIC</text><text class="info-copy" x="285" y="245">胃部與消化檢查</text><circle class="info-node" cx="271" cy="265" r="20"/><text class="node-icon" x="271" y="271" text-anchor="middle">◆</text><text class="info-title" x="305" y="260">LIVER</text><text class="info-copy" x="305" y="274">肝膽與代謝指標</text><circle class="info-node" cx="256" cy="290" r="20"/><text class="node-icon" x="256" y="296" text-anchor="middle">≋</text><text class="info-title" x="290" y="285">GUT</text><text class="info-copy" x="290" y="299">腸胃與腹部檢查</text></g><g class="infographic-side" aria-hidden="true"><path d="M385 50h70M385 95h70M385 140h70"/><text x="385" y="28">HEALTH DATA</text><circle cx="405" cy="350" r="22"/><circle cx="455" cy="350" r="22"/><circle cx="505" cy="350" r="22"/><path d="M390 390l20-20 18 11 25-29"/><text x="385" y="420">檢查資料 · 趨勢 · 報告索引</text></g></svg></div><div class="zone-detail" id="zoneDetail"><div class="zone-kicker">Body map</div><h2>從身體開始找資料</h2><p>點擊頭、胸或腹查看器官與檢查。</p><div class="organ-list"><button class="organ-btn" data-zone="head"><strong>頭部</strong><small>腦、眼、耳鼻喉、甲狀腺</small></button><button class="organ-btn" data-zone="chest"><strong>胸部</strong><small>心臟、肺、乳房</small></button><button class="organ-btn" data-zone="abdomen"><strong>腹部</strong><small>肝、膽、胰、腎、膀胱、攝護腺</small></button></div></div></div></section><section class="dashboard-section"><div class="dashboard-section-head"><h2>檢查時間軸</h2><span>影像／功能檢查</span></div><div class="dashboard-timeline" id="timeline"></div></section>';
+      view.innerHTML='<div class="hero"><div><h1>Health Dashboard</h1><p>虛擬患者的健康檢查、歷次趨勢與報告索引。</p></div><button class="primary" id="dashboardPrint">列印 Dashboard</button></div><div class="dashboard-cards"><article class="dashboard-card"><label>檢查紀錄</label><strong id="dashRecordCount">—</strong><small>影像／功能檢查</small></article><article class="dashboard-card"><label>檢查分類</label><strong>3</strong><small>頭 · 胸 · 腹</small></article><article class="dashboard-card"><label>異常檢查</label><strong id="dashAbnormalCount">—</strong><small>需要確認或追蹤</small></article><article class="dashboard-card"><label>最近檢查</label><strong>2026.10</strong><small>胸腔 X 光 · MRI</small></article><article class="dashboard-card"><label>資料期間</label><strong>5 年</strong><small>2022–2026</small></article></div><section class="dashboard-section"><div class="dashboard-section-head"><h2>動態生理指標追蹤</h2><span>每張圖代表一種指標 · 全部歷史資料</span></div><div class="dashboard-metrics" id="dashboardMetrics"></div></section><div class="dashboard-lower"><section class="dashboard-section"><div class="dashboard-section-head"><h2>待追蹤與異常事項</h2><span id="dashAlertSummary">依檢查結論分類</span></div><div class="dashboard-archive"><table class="dashboard-table"><thead><tr><th>檢查日期</th><th>檢查項目</th><th>檢查結果</th><th>狀態</th></tr></thead><tbody id="dashboardAlerts"></tbody></table></div></section><section class="dashboard-section"><div class="dashboard-section-head"><h2>健康紀錄索引</h2><span>依日期由新到舊</span></div><div class="dashboard-archive"><table class="dashboard-table"><thead><tr><th>日期</th><th>檢查</th><th>部位</th></tr></thead><tbody id="dashboardArchive"></tbody></table></div></section></div><section class="dashboard-section"><div class="dashboard-section-head"><h2>身體部位與檢查</h2><span>點擊部位查看器官</span></div><div class="dashboard-body"><div class="anatomy-stage" id="anatomyMount"></div><div class="zone-detail" id="zoneDetail"><div class="zone-kicker">Body map</div><h2>從身體開始找資料</h2><p>點擊頭、胸或腹查看器官與檢查。</p><div class="organ-list"><button class="organ-btn" data-zone="head"><strong>頭部</strong><small>腦、眼、耳鼻喉、甲狀腺</small></button><button class="organ-btn" data-zone="chest"><strong>胸部</strong><small>心臟、肺、乳房</small></button><button class="organ-btn" data-zone="abdomen"><strong>腹部</strong><small>肝、膽、胰、腎、膀胱、攝護腺</small></button></div></div></div></section><section class="dashboard-section"><div class="dashboard-section-head"><h2>檢查時間軸</h2><span>影像／功能檢查</span></div><div class="dashboard-timeline" id="timeline"></div></section>';
       const cards = view.querySelector('.dashboard-cards');
       cards.innerHTML = [
         ['檢查紀錄', 'dashRecordCount', '影像及功能檢查', 'activity', '查看檢查活動'],

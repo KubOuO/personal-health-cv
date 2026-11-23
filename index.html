@@ -222,7 +222,10 @@
     }
   </style>
 
-</head>
+<style>    .anatomy-stage{background:#fffdf9;border:1px solid #e7ddd3}.anatomy-map{background:#fffdf9}.map-grid{stroke:#eadfd4;opacity:.35}.map-skin{fill:url(#map-skin);stroke:#a98267}.map-contour{stroke:#b79886}.map-leader{stroke:#a68d7c}.map-pin{fill:#fffdf9;stroke:#8d7466}.map-chip{fill:#fffdf9;stroke:#cbb9aa}.map-label{fill:#4a3931}.atlas-labels{font-family:inherit}.atlas-label{font-size:10px;font-weight:700;letter-spacing:.02em}.atlas-dot{stroke:#fffdf9;stroke-width:2}.atlas-leader{fill:none;stroke-width:1}.atlas-label.lung{fill:#d54b86}.atlas-dot.lung{fill:#d54b86}.atlas-label.heart{fill:#cf2c2c}.atlas-dot.heart{fill:#cf2c2c}.atlas-label.liver{fill:#81402b}.atlas-dot.liver{fill:#81402b}.atlas-label.stomach{fill:#e26d15}.atlas-dot.stomach{fill:#e26d15}.atlas-label.spleen{fill:#6e3f92}.atlas-dot.spleen{fill:#6e3f92}.atlas-label.pancreas{fill:#b47b0c}.atlas-dot.pancreas{fill:#b47b0c}.atlas-label.kidneys{fill:#276cb4}.atlas-dot.kidneys{fill:#276cb4}.atlas-label.large{fill:#2f7e49}.atlas-dot.large{fill:#2f7e49}.atlas-label.small{fill:#c35584}.atlas-dot.small{fill:#c35584}.anatomy-stage-bar{background:#fffdf9;color:#766357;border-top-color:#e7ddd3}</style>
+<style>
+.atlas-map{display:block;width:100%;height:clamp(500px,46vw,700px);background:#fffdf9}.atlas-torso{opacity:.98}.atlas-contour{fill:none;stroke:#cfa98e;stroke-width:1.2;opacity:.5}.atlas-airway{fill:none;stroke:#77a8ba;stroke-width:3}.atlas-vessels{fill:none;stroke-linecap:round}.atlas-branch{fill:none;stroke:#a0526d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.82}.atlas-fine{stroke-width:1.1;opacity:.65}.atlas-sheen{fill:none;stroke:#f2be91;stroke-width:1.5;opacity:.6}.atlas-labels g{cursor:pointer;outline:none}.atlas-labels g path{fill:none;stroke:var(--organ-ink);stroke-width:2}.atlas-labels g circle{fill:var(--organ-ink);stroke:#fffdf9;stroke-width:2}.atlas-labels g text{fill:var(--organ-ink);font-size:16px;font-weight:700;letter-spacing:.02em}.atlas-labels g:hover text,.atlas-labels g:focus-visible text{text-decoration:underline;text-underline-offset:3px}.atlas-labels g:hover circle,.atlas-labels g:focus-visible circle{filter:drop-shadow(0 0 3px var(--organ-ink))}.anatomy-stage{background:#fffdf9;border:1px solid #e7ddd3}.anatomy-map{background:#fffdf9}.map-skin{fill:url(#map-skin);stroke:#a98267}.map-contour{stroke:#b79886}.map-leader{stroke:#a68d7c}.map-pin{fill:#fffdf9;stroke:#8d7466}.map-chip{fill:#fffdf9;stroke:#b7a99d}.map-label{fill:#4a3931}.anatomy-stage-bar{background:#fffdf9;color:#766357;border-top-color:#e7ddd3}.anatomy-stage[data-organ] .map-organ:not(.selected){opacity:.48}.anatomy-stage .map-organ:is(.selected,:hover,:focus-visible){opacity:1;filter:drop-shadow(0 0 2px #b55c62)}@media(max-width:700px){.atlas-map{height:clamp(440px,125vw,620px)}.atlas-labels g text{font-size:14px}}
+</style></head>
 <body>
   <div class="app">
     <aside class="sidebar">
@@ -249,77 +252,112 @@
   <div class="cv-sheet"><h1>Personal Health CV｜虛擬患者示範</h1><div class="cv-meta">此頁只展示前端架構與互動元件，未載入個人健檢資料。</div><div class="cv-grid"><div><h2>示範數值</h2><p>血壓、血糖、血液趨勢與影像索引皆使用虛擬資料。</p></div><div><h2>示範狀態</h2><p>以正常、追蹤、異常三色狀態展示閱讀流程。</p></div></div></div><div class="report-modal-wrap" id="reportModal" aria-hidden="true"><article class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle"><div class="report-modal-head"><div><div class="report-modal-kicker">整理後的檢查報告</div><h2 id="reportModalTitle">檢查報告</h2><div class="report-modal-date" id="reportModalDate"></div></div><button class="report-close" id="closeReportModal" type="button" aria-label="關閉報告">×</button></div><dl class="report-fields"><dt>檢查日期</dt><dd id="reportFieldDate"></dd><dt>檢查項目</dt><dd id="reportFieldExam"></dd><dt>檢查結果</dt><dd id="reportFieldResult"></dd></dl><h3 class="report-section-title">完整報告內容</h3><div class="report-body" id="reportBody"></div><p class="report-note">此頁為從目前檢查資料整理的閱讀版，診斷與後續處置仍請以原始報告及醫師判讀為準。</p></article></div>
   <div class="toast" id="toast"></div>
 <template id="bodyArt">
-<svg class="anatomy-map" viewBox="0 0 380 440" role="group" aria-label="互動人體前視圖，畫面左側為人體右側">
+<svg class="anatomy-map" viewBox="0 0 560 676" role="group" aria-labelledby="atlasTitle atlasDesc">
+  <title id="atlasTitle">成人前視解剖圖譜</title>
+  <desc id="atlasDesc">人體右側位於畫面左側。可透過器官圖形或彩色中文標籤開啟檢查紀錄。</desc>
   <defs>
-    <linearGradient id="map-skin" x2="100%" y2="80%"><stop stop-color="#f6e8da"/><stop offset=".55" stop-color="#ead2bf"/><stop offset="1" stop-color="#bf927d"/></linearGradient>
-    <linearGradient id="map-rose" x2="95%" y2="95%"><stop stop-color="#f5bbb3"/><stop offset=".63" stop-color="#c57e90"/><stop offset="1" stop-color="#844a6e"/></linearGradient>
-    <linearGradient id="map-heart" x2="85%" y2="100%"><stop stop-color="#ffb99f"/><stop offset=".5" stop-color="#df7475"/><stop offset="1" stop-color="#993e59"/></linearGradient>
-    <linearGradient id="map-liver" x2="90%" y2="100%"><stop stop-color="#edb27d"/><stop offset="1" stop-color="#93515a"/></linearGradient>
-    <linearGradient id="map-brain" x2="90%" y2="100%"><stop stop-color="#f2bdcf"/><stop offset="1" stop-color="#9e72ac"/></linearGradient>
-    <radialGradient id="map-light"><stop stop-color="#fffdf9"/><stop offset="1" stop-color="#f0ebe3"/></radialGradient>
+    <linearGradient id="atlas-skin" x2="100%" y2="15%"><stop stop-color="#e8c0a0"/><stop offset=".21" stop-color="#fae6d2"/><stop offset=".53" stop-color="#fff3e6"/><stop offset=".84" stop-color="#f5dbc5"/><stop offset="1" stop-color="#dcb091"/></linearGradient>
+    <radialGradient id="atlas-lung" cx="39%" cy="31%" r="73%"><stop stop-color="#f6bdc6"/><stop offset=".64" stop-color="#e7889e"/><stop offset="1" stop-color="#b34e70"/></radialGradient>
+    <radialGradient id="atlas-heart" cx="40%" cy="29%" r="74%"><stop stop-color="#f9a27b"/><stop offset=".59" stop-color="#d85f4a"/><stop offset="1" stop-color="#9d353d"/></radialGradient>
+    <linearGradient id="atlas-liver" x2="52%" y2="100%"><stop stop-color="#d58456"/><stop offset=".55" stop-color="#ad502f"/><stop offset="1" stop-color="#753126"/></linearGradient>
+    <radialGradient id="atlas-stomach" cx="62%" cy="30%" r="77%"><stop stop-color="#ffd0ae"/><stop offset=".63" stop-color="#ed9c77"/><stop offset="1" stop-color="#b86155"/></radialGradient>
+    <linearGradient id="atlas-kidney" x2="100%" y2="80%"><stop stop-color="#c78970"/><stop offset=".56" stop-color="#a35845"/><stop offset="1" stop-color="#73362e"/></linearGradient>
+    <linearGradient id="atlas-airway" x2="100%" y2="0"><stop stop-color="#83abbd"/><stop offset=".46" stop-color="#e2eef1"/><stop offset="1" stop-color="#709bb2"/></linearGradient>
+    <linearGradient id="atlas-pancreas" x2="40%" y2="100%"><stop stop-color="#fce1a0"/><stop offset=".55" stop-color="#ebba62"/><stop offset="1" stop-color="#b97a33"/></linearGradient>
+    <radialGradient id="atlas-spleen" cx="38%" cy="33%" r="68%"><stop stop-color="#af7297"/><stop offset="1" stop-color="#693c69"/></radialGradient>
+    <linearGradient id="atlas-brain" x2="40%" y2="100%"><stop stop-color="#f3b7bd"/><stop offset="1" stop-color="#bb728b"/></linearGradient>
+    <linearGradient id="atlas-fade" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <mask id="atlas-body-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="676"><rect width="560" height="676" fill="url(#atlas-fade)"/></mask>
+    <path id="atlas-lung-right" d="M257 118C234 99 201 138 181 168c-24 37-38 91-41 135-1 13 0 28 5 35 19-4 23-19 44-23 18-4 51-4 63-18 10-14 9-46 9-76 0-22 5-82-4-103Z"/>
+    <path id="atlas-lung-left" d="M303 118c24-17 58 18 77 49 24 37 36 90 39 132 1 14 0 30-5 38-17-5-22-16-43-22-19-4-39-3-47-16-5-9-3-18 3-28 9-17 5-29-9-36-15-9-21-28-22-52-1-19-3-52 7-65Z"/>
+    <path id="atlas-colon-path" d="M191 550c-14-8-14-20-14-41l1-49c0-13 6-25 20-23 25 2 48 19 82 19 31 0 56-16 81-19 15-2 23 8 23 22l-1 59c0 26-8 45-29 57-22 12-42 13-57 5-12-6-30-6-36 6-6 10 5 18 5 32"/>
+    <path id="atlas-small-path" d="M226 464c-16 13-4 30 17 28 26-1 56-25 78-23 18 1 25 17 16 26-11 11-29 6-45 10-14 4-18 15-10 21 12 10 33-4 52-6 24-3 33 9 28 23-8 19-43 23-70 21-23-2-33-18-48-21-13-3-28 5-24 15 4 9 20 6 24 10m-25-68c-20 10-19 29-1 34 14 4 27-8 39-6 8 1 12 6 15 11"/>
   </defs>
-  <rect width="380" height="440" fill="url(#map-light)"/>
-  <g aria-hidden="true">
-    <!-- Approximate adult proportion: 400 units standing height, 54 from crown to chin. -->
-    <path class="map-skin" d="M150 67 C151 75 148 80 141 84 C130 89 119 87 110 96 C102 104 101 118 99 132 L94 165 C92 178 86 192 82 209 L78 221 L70 233 L67 247 Q67 250 70 249 L75 239 L72 252 Q72 256 76 254 L81 240 L78 256 Q79 260 82 257 L88 242 L86 253 Q87 257 90 253 L96 237 L99 230 Q102 231 103 237 Q106 240 108 236 L106 224 Q105 221 101 218 L108 196 C116 179 120 170 121 159 L125 138 C127 154 129 165 127 177 C124 191 119 204 119 220 C119 239 122 260 125 276 L128 304 C128 311 126 320 126 330 C126 347 132 369 135 382 L137 401 Q136 408 129 414 Q125 418 130 421 L148 421 Q154 419 153 414 L153 398 L153 381 C155 366 159 341 156 323 Q154 315 155 303 C159 277 161 255 164 236 Q166 228 168 225 Q170 228 172 236 C175 255 177 277 181 303 Q182 315 180 323 C177 341 181 366 183 381 L183 398 L183 414 Q182 419 188 421 L206 421 Q211 418 207 414 Q200 408 199 401 L201 382 C204 369 210 347 210 330 C210 320 208 311 208 304 L211 276 C214 260 217 239 217 220 C217 204 212 191 209 177 C207 165 209 154 211 138 L215 159 C216 170 220 179 228 196 L235 218 Q231 221 230 224 L228 236 Q230 240 233 237 Q234 231 237 230 L240 237 L246 253 Q249 257 250 253 L248 242 L254 257 Q257 260 258 256 L255 240 L260 254 Q264 256 264 252 L261 239 L266 249 Q269 250 269 247 L266 233 L258 221 L254 209 C250 192 244 178 242 165 L237 132 C235 118 234 104 226 96 C217 87 206 89 195 84 C188 80 185 75 186 67Z"/>
-    <path class="map-skin map-head" d="M168 19 C154 19 146 30 146 44 L146 49 C141 47 141 54 144 59 L149 62 C152 68 158 73 168 74 C178 73 184 68 187 62 L192 59 C195 54 195 47 190 49 L190 44 C190 30 182 19 168 19Z"/>
-    <path class="map-contour" d="M117 104 Q135 90 153 91 M219 104 Q201 90 183 91 M108 125 Q103 145 102 158 M228 125 Q233 145 234 158 M96 170 Q94 184 89 202 M240 170 Q242 184 247 202 M133 186 Q124 205 127 223 M203 186 Q212 205 209 223 M133 242 Q137 275 137 294 M203 242 Q199 275 199 294 M132 314 Q139 319 144 314 M204 314 Q197 319 192 314 M137 333 Q140 360 143 380 M199 333 Q196 360 193 380 M164 61 Q168 64 172 61 M161 67 Q168 69 175 67"/>
-    <g transform="translate(64 2) scale(.65 .66)">
-    <g class="map-organ" data-art-organ="brain">
-      <path fill="url(#map-brain)" d="M158 45c-10-6-21 2-21 12-5 4-5 12 0 17 0 9 9 14 17 11l6-5 6 5c8 3 17-2 17-11 5-5 5-13 0-17 0-10-11-18-21-12l-2 3Z"/>
-      <path class="map-etch" d="M160 48v31m-18-23q7-5 11 4m-16 7q9-3 13 3t8 2m-16 9q6 1 9-5m27-20q-7-5-11 4m16 7q-9-3-13 3t-8 2m16 9q-6 1-9-5"/>
+
+  <g class="atlas-torso">
+    <g aria-hidden="true" mask="url(#atlas-body-mask)">
+      <path d="M225 8c2 26 11 44 9 63-1 15-44 27-71 40-22 11-61 13-79 44-20 34-22 66-29 102l34 10 35-19c4 56 19 99 23 150 6 73-18 147-20 204-1 26 2 51 3 68h132l17-46 20 46h129c3-23 4-43 3-68-2-57-26-131-20-204 4-51 19-94 23-150l35 19 34-10c-7-36-9-68-29-102-18-31-57-33-79-44-27-13-70-25-71-40-2-19 7-37 9-63Z"
+        fill="url(#atlas-skin)" stroke="#af886e" stroke-width="2.5"/>
+      <path class="atlas-contour" d="M227 16c10 30 35 43 53 44 19-1 43-14 53-44M110 152q51-22 122-20m96 0q70-2 121 20M124 248l-12-49m322 49 12-49M228 597q30 20 51 32 25-12 55-32"/>
+      <path class="atlas-contour" d="M147 339q13-25 58-35m208 35q-13-25-58-35"/>
+      <path d="M272 158v287" fill="none" stroke="#4186ab" stroke-width="13"/>
+      <path d="M287 156v289" fill="none" stroke="#b95145" stroke-width="10"/>
+      <path d="M271 393l-60 30m77-27 57 29" fill="none" stroke="#6996b5" stroke-width="5"/>
+      <path d="M223 428c12 33 2 54 11 90s21 53 30 69m75-159c-13 33-3 54-12 90s-21 53-30 69" fill="none" stroke="#ce8f69" stroke-width="5"/>
+      <path d="M266 71q8-7 14 0 7-7 14 0l-4 14v73l22 24-9 10-23-24-22 24-10-10 22-24V85Z" fill="url(#atlas-airway)" stroke="#668ba0" stroke-width="1.7"/>
+      <path d="M270 89q10 7 20 0m-20 10q10 7 20 0m-20 10q10 7 20 0m-20 10q10 7 20 0m-20 10q10 7 20 0m-20 10q10 7 20 0m-20 10q10 7 20 0" fill="none" stroke="#708fa3" stroke-width="1.2"/>
     </g>
-    </g>
-    <g transform="translate(46.4 10) scale(.76 .67)">
-    <path d="M156 113h8v18l15 12-4 5-15-12-15 12-4-5 15-12Z" fill="#9fc5cf"/>
+
     <g class="map-organ" data-art-organ="lung">
-      <path fill="url(#map-rose)" d="M147 139c-5-12-18-4-26 7-12 15-15 39-13 55 1 10 11 11 23 6 15-6 21-13 22-24l-1-32Z"/>
-      <path fill="url(#map-rose)" d="M173 139c5-12 18-4 26 7 12 15 15 39 13 55-1 10-11 11-23 6-7-4-6-8-2-14 5-8 1-15-6-16-8-2-12-10-12-22Z"/>
-      <path class="map-etch" d="M110 181q21-3 38-14m-35 29q17-3 32-21m63 20q-8-3-15-11"/>
-      <path class="map-detail-line" d="M151 149l-12 12-6 16-14 7m20-23-12-6m6 22 3 9-10 11m43-48 12 12 6 9 14 14m-20-23 13-6"/>
+      <use href="#atlas-lung-right" fill="url(#atlas-lung)" stroke="#9f4e65" stroke-width="2"/>
+      <use href="#atlas-lung-left" fill="url(#atlas-lung)" stroke="#9f4e65" stroke-width="2"/>
+      <path class="atlas-branch" d="M252 207q-12-9-25-22t-14-37m14 37q-16-1-37-9m35 7-27 10m53 16q-38-9-67 15m45-15q-17 8-22 33l-28 14m29-22-24 2m69-24q-17 13-22 35t-28 49m28-48-21 13m18-7 9 21m78-69q13-9 26-24t15-34m-15 35q18-3 36-6m-36 9 22 11m-47 2q35-6 66 19m-37-14 13 25 18 14m-17-14 20 1m-63-22 19 36q14 27 33 39m-31-35 22 8"/>
+      <path class="atlas-branch atlas-fine" d="M213 158l-14-9m18 23 8-14m-25 37-12 12m25 20 14-9m-26 26-12 0m24 21-10 14m33-14 9 8m110-115 9-12m-14 24-8-9m25 35 14 4m-19 27-14-8m24 23 13-2m-31 29 1 13m17-2 13 3"/>
+      <path d="M151 279q46 3 88-22m-84 40q43 1 88-25m157 18q-27-4-55-23" fill="none" stroke="#ad5872" stroke-width="1.5" opacity=".62"/>
     </g>
     <g class="map-organ" data-art-organ="heart">
-      <path fill="none" stroke="#83a3c5" stroke-width="5" d="M155 179v-26m4 14q8-11 18-9"/>
-      <path fill="none" stroke="#df8b8e" stroke-width="5" d="M165 179v-21q1-10 10-8l7 2"/>
-      <path fill="url(#map-heart)" d="M158 168c-11-2-16 10-13 19 4 13 18 17 35 22 0-10-2-19-7-28-4-9-9-12-15-13Z"/>
-      <path class="map-etch" d="M159 174q-3 11 5 18l10 11m-10-11-10-3m14 8 5-7"/>
+      <path d="M273 222v-45m8 31 23-18 21 5" fill="none" stroke="#436f9e" stroke-width="12" stroke-linecap="round"/>
+      <path d="M283 217v-27q2-17 18-18m-9 7-1-14m8 8 3-13" fill="none" stroke="#bd473e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M283 213c-19-8-35 6-38 22-6 22 9 46 23 57 10 8 28 15 45 16 6-23 6-42-1-63-6-19-16-31-29-32Z" fill="url(#atlas-heart)" stroke="#8a3940" stroke-width="2"/>
+      <path d="M276 222q-8 18-2 36t22 31m-22-31-16-8m23 20 14-10m-17 7q-12 0-16 8m36-52q-8 11-6 25l18 40" fill="none" stroke="#f5be77" stroke-width="1.7"/>
     </g>
-    <path class="map-contour" d="M110 216q25-15 49 0 24-15 51 0"/>
+    <g class="map-organ atlas-deep" data-art-organ="kidney">
+      <path d="M198 395c-16-8-33 9-34 32-2 19 6 40 23 44 12 1 20-9 17-20-2-7-9-11-4-18 6-11 14-30-2-38Zm165-5c16-8 33 9 34 32 2 19-6 40-23 44-12 1-20-9-17-20 2-7 9-11 4-18-6-11-14-30 2-38Z" fill="url(#atlas-kidney)" stroke="#783e36" stroke-width="2"/>
+      <path d="M169 428q7-22 24-25m199 20q-7-22-24-25" class="atlas-sheen"/>
     </g>
-    <g transform="translate(55 57) scale(.70625 .47)">
-    <g class="map-organ map-deep" data-art-organ="kidney">
-      <path fill="#ad85ac" d="M123 248c-10-3-17 7-17 18 0 10 6 18 12 16 5-2 7-7 5-12q-3-4 2-8c6-6 4-11-2-14Zm74-5c10-3 17 7 17 18 0 10-6 18-12 16-5-2-7-7-5-12q3-4-2-8c-6-6-4-11 2-14Z"/>
-      <path class="map-etch" d="M113 269q5 4 8-2m86-3q-5 4-8-2"/>
+    <g class="map-organ" data-art-organ="spleen">
+      <path d="M372 328c14-8 28 2 34 22 8 21 1 48-12 59-9 8-18 2-23-10-10-20-12-58 1-71Z" fill="url(#atlas-spleen)" stroke="#633560" stroke-width="2"/>
+      <path d="M392 340q10 21 4 44" class="atlas-sheen"/>
     </g>
-    <g class="map-organ" data-art-organ="spleen"><path fill="#b681ab" d="M200 220q12-4 11 11-2 21-12 16c-5-2-6-20 1-27Z"/></g>
-    <g class="map-organ map-deep" data-art-organ="pancreas"><path fill="#ebbb87" d="M157 255q13-12 37-12 8 1 2 6c-12 5-24 6-29 12q-7 4-10-6Z"/></g>
+    <g class="map-organ atlas-deep" data-art-organ="pancreas">
+      <path d="M245 415c16-21 45-16 67-21 25-6 44-12 63-12 4 7-2 17-13 24-20 12-49 13-62 17-18 5-32 15-45 12-11-3-16-11-10-20Z" fill="url(#atlas-pancreas)" stroke="#ad7738" stroke-width="2"/>
+      <path d="M251 422q14-12 34-12t43-10l32-6m-95 15 3 8m15-12 4 7m12-11 5 8m13-12 5 7m12-12 4 6" fill="none" stroke="#fff0bf" stroke-width="1.6" opacity=".75"/>
+    </g>
     <g class="map-organ" data-art-organ="gi">
-      <path fill="url(#map-rose)" d="M171 211q-3 10 4 12c5 1 8-5 16-2 12 5 9 21-4 27-10 4-20 2-25 9l-7-2c3-8 9-10 12-16 4-7-6-12-3-20Z"/>
-      <path fill="#d18a83" d="M135 269q23-5 47 0l8 28-24 20-29-5-11-26Z"/>
-      <path fill="none" stroke="#c27c83" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M126 303v-31q0-9 9-9l46 1q10 0 10 9v28q-1 8-11 8-14 0-15 11"/>
-      <path class="map-etch" d="M132 273q14 8 30 2 23-6 19 4-4 8-24 4-28-3-21 5 5 6 24 4 20-4 17 4-2 5-15 6-12 1-16 5m-20-30v23m51 9q-10 2-11 7"/>
+      <path d="M329 309c-1 14-5 21 1 25 6 5 16-5 28-4 29 0 38 17 27 38-12 23-32 32-59 31-25-2-34-17-50-11-15 6-24 16-26 36-9-3-12-15-10-25 4-19 16-30 34-34 19-4 28-14 32-28l8-32Z" fill="url(#atlas-stomach)" stroke="#ae5c52" stroke-width="2"/>
+      <path d="M342 340c16-8 29-1 29 12 0 20-29 35-43 33" class="atlas-sheen"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#atlas-small-path" stroke="#ab5b61" stroke-width="24"/><use href="#atlas-small-path" stroke="#e48e8b" stroke-width="20"/>
+        <use href="#atlas-small-path" stroke="#f8b3a8" stroke-width="6" transform="translate(0 -3)" opacity=".8"/>
+        <use href="#atlas-colon-path" stroke="#55703d" stroke-width="33"/><use href="#atlas-colon-path" stroke="#8da962" stroke-width="29"/>
+        <use href="#atlas-colon-path" stroke="#b9cb90" stroke-width="22" stroke-dasharray="2 16" opacity=".64"/>
+        <use href="#atlas-colon-path" stroke="#d7dfb1" stroke-width="4" transform="translate(-3 -3)" opacity=".75"/>
+        <path d="M191 550q12 4 19 19l3 10" stroke="#6c874c" stroke-width="6"/>
+      </g>
     </g>
     <g class="map-organ" data-art-organ="liver">
-      <path fill="url(#map-liver)" d="M112 217c10-8 28-10 43-7l22 6c-2 9-13 12-23 15-13 4-22 14-36 16-9 0-13-19-6-30Z"/>
-      <path class="map-etch" d="M150 211q0 11 5 19m-38-10q8-5 21-6"/>
+      <path d="M145 334c5-22 23-32 48-35 28-4 63 3 83 3 17-1 39-6 61 0 2 12-9 24-22 33-24 18-49 21-69 24-28 5-55 30-82 37-13 2-24-37-19-62Z" fill="url(#atlas-liver)" stroke="#73362b" stroke-width="2"/>
+      <path d="M273 303q-9 19-5 53M156 329c13-20 46-23 77-17m48 1q25-12 43-6" class="atlas-sheen"/>
     </g>
-    <g class="map-organ" data-art-organ="gallbladder"><path fill="#9cbe91" d="M144 234q-7 4-8 11-1 6 4 6 5-1 6-7l1-11Z"/></g>
-    <g class="map-organ" data-art-organ="bladder"><path fill="#8cbacf" d="M148 326q-4 14 12 18 16-4 12-18-4-7-12-5-8-2-12 5Z"/><path class="map-etch" d="M152 327q8-4 16 0"/></g>
-    <g class="map-organ" data-art-organ="prostate"><path fill="#ce9d99" d="M153 344q7-3 14 0 3 5-7 8-10-3-7-8Z"/></g>
+    <g class="map-organ" data-art-organ="gallbladder">
+      <path d="M223 363c-12 5-18 14-13 22 5 9 16 4 24-3l9-22Z" fill="#789f5d" stroke="#4c6940" stroke-width="1.7"/>
     </g>
-    <g class="map-orientation"><text x="72" y="80">人體右側</text><text x="224" y="80">人體左側</text></g>
+    <g class="map-organ atlas-deep" data-art-organ="bladder">
+      <path d="M240 602q-5 20 18 27 23-6 18-27-3-10-18-9-14-1-18 9Z" fill="#90bfc8" stroke="#5f8d97" stroke-width="1.8"/>
+    </g>
+    <g class="map-organ atlas-deep" data-art-organ="prostate">
+      <path d="M249 629q9-4 18 0 5 5-9 11-14-6-9-11Z" fill="#cb9386" stroke="#90595e" stroke-width="1.6"/>
+    </g>
   </g>
-  <g class="body-zone" data-zone="head" tabindex="0" role="button" aria-label="頭部" aria-pressed="false">
-    <rect class="map-hit" x="140" y="16" width="56" height="60" rx="24"/><path class="map-leader" d="M193 49h65l10-2h13"/><circle class="map-pin" cx="193" cy="49" r="3"/>
-    <rect class="map-chip" x="281" y="30" width="65" height="34" rx="8"/><text class="map-label" x="297" y="52">頭部</text>
+
+  <g class="atlas-head-detail">
+    <path d="M281 20c-44 0-66 35-65 71l4 35c4 22 27 43 61 48 34-5 57-26 61-48l4-35c1-36-21-71-65-71Z" fill="url(#atlas-skin)" stroke="#af886e" stroke-width="2"/>
+    <g class="map-organ" data-art-organ="brain">
+      <path d="M280 48c-17-14-40-4-44 11-14 9-14 31-9 41 1 16 19 28 33 22l21-9 21 9c14 6 32-6 33-22 5-10 5-32-9-41-4-15-27-25-44-11Z" fill="url(#atlas-brain)" stroke="#a45f75" stroke-width="2"/>
+      <path d="M281 50v61m-40-42q15-10 23 7m-34 12q17-12 27 3t17 5m-35 13q17 7 24-8m58-32q-15-10-23 7m34 12q-17-12-27 3t-17 5m35 13q-17 7-24-8" class="atlas-branch" />
+    </g>
   </g>
-  <g class="body-zone" data-zone="chest" tabindex="0" role="button" aria-label="胸部" aria-pressed="false">
-    <rect class="map-hit" x="122" y="91" width="92" height="59" rx="17"/><path class="map-leader" d="M211 124h48l10-4h12"/><circle class="map-pin" cx="211" cy="124" r="3"/>
-    <rect class="map-chip" x="281" y="103" width="65" height="34" rx="8"/><text class="map-label" x="297" y="125">胸部</text>
-  </g>
-  <g class="body-zone" data-zone="abdomen" tabindex="0" role="button" aria-label="腹部與骨盆" aria-pressed="false">
-    <rect class="map-hit" x="121" y="151" width="94" height="73" rx="18"/><path class="map-leader" d="M212 186h47l10 3h12"/><circle class="map-pin" cx="212" cy="186" r="3"/>
-    <rect class="map-chip" x="281" y="171" width="86" height="36" rx="8"/><text class="map-label" x="291" y="193">腹部／骨盆</text>
+
+  <g class="atlas-labels">
+    <g data-atlas-label="lung" data-atlas-region="chest" role="button" tabindex="0" aria-label="肺部" style="--organ-ink:#a82761"><path d="M174 206H88"/><circle cx="174" cy="206" r="4"/><text x="27" y="212">肺部</text></g>
+    <g data-atlas-label="heart" data-atlas-region="chest" role="button" tabindex="0" aria-label="心臟" style="--organ-ink:#a92d2a"><path d="M310 264H460"/><circle cx="310" cy="264" r="4"/><text x="472" y="270">心臟</text></g>
+    <g data-atlas-label="liver" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="肝臟" style="--organ-ink:#854029"><path d="M168 343H88"/><circle cx="168" cy="343" r="4"/><text x="27" y="349">肝臟</text></g>
+    <g data-atlas-label="gi" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="胃" style="--organ-ink:#aa451c"><path d="M360 358H460"/><circle cx="360" cy="358" r="4"/><text x="472" y="364">胃</text></g>
+    <g data-atlas-label="spleen" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="脾臟" style="--organ-ink:#74376f"><path d="M398 385H460"/><circle cx="398" cy="385" r="4"/><text x="472" y="391">脾臟</text></g>
+    <g data-atlas-label="pancreas" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="胰臟" style="--organ-ink:#886219"><path d="M347 405H460"/><circle cx="347" cy="405" r="4"/><text x="472" y="411">胰臟</text></g>
+    <g data-atlas-label="kidney" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="腎臟" style="--organ-ink:#205d98"><path d="M173 423H88"/><circle cx="173" cy="423" r="4"/><text x="27" y="429">腎臟</text></g>
+    <g data-atlas-label="gi" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="大腸" style="--organ-ink:#386636"><path d="M178 505H88"/><circle cx="178" cy="505" r="4"/><text x="27" y="511">大腸</text></g>
+    <g data-atlas-label="gi" data-atlas-region="abdomen" role="button" tabindex="0" aria-label="小腸" style="--organ-ink:#963c64"><path d="M347 537H460"/><circle cx="347" cy="537" r="4"/><text x="472" y="543">小腸</text></g>
   </g>
 </svg>
 </template>
@@ -388,9 +426,9 @@
     };
     function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400)}
     const anatomyViews = {
-      head: '128 12 80 75',
-      chest: '109 85 118 73',
-      abdomen: '111 145 114 87'
+      head: '178 0 205 175',
+      chest: '102 105 356 255',
+      abdomen: '88 305 390 350'
     };
     let selectedRegion = null;
 
@@ -411,7 +449,7 @@
       if (map.querySelector('[data-art-organ="'+organId+'"]')) stage.dataset.organ = organId;
       else delete stage.dataset.organ;
 
-      map.setAttribute('viewBox', anatomyViews[region] || '0 0 380 440');
+      map.setAttribute('viewBox', anatomyViews[region] || '0 0 560 676');
       map.querySelectorAll('.body-zone').forEach(control => {
         control.tabIndex = data ? -1 : 0;
         control.setAttribute('aria-pressed', String(control.dataset.zone === region));
@@ -479,13 +517,17 @@
       mount.replaceChildren(fragment);
       mount.insertAdjacentHTML('beforeend','<div class="anatomy-stage-bar"><span>成人前視圖</span><span>器官位置示意</span></div>');
       const map = mount.querySelector('svg');
-      const artwork = map.querySelector('[data-art-organ]').closest('[aria-hidden]');
+      const artwork = map.querySelector('[data-art-organ]').closest('[aria-hidden]') || map.querySelector('.atlas-torso') || map;
       artwork.removeAttribute('aria-hidden');
       const activate = event => {
         const control = event.target.closest('[role="button"]');
         if (!control) return;
         if (control.dataset.zone) renderZone(control.dataset.zone, null, true);
         else if (control.dataset.artOrgan) renderZone(selectedRegion, control.dataset.artOrgan, true);
+        else if (control.dataset.atlasLabel) {
+          const mapLabel = { kidneys:'kidney', large:'gi', small:'gi' };
+          renderZone(control.dataset.atlasRegion, mapLabel[control.dataset.atlasLabel] || control.dataset.atlasLabel, true);
+        }
       };
       map.addEventListener('click', activate);
       map.addEventListener('keydown', event => {

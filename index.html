@@ -232,6 +232,21 @@
   .tide-stat-top{display:grid;gap:8px}
   .tide-stat-top h2{margin:0;font-size:14px;font-weight:600}
   .tide-stat-top strong{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+  .ai-launch{display:flex;align-items:center;gap:8px;border:1px solid #b9d5da;background:#f4fafb;color:#145f6b;border-radius:10px;height:38px;padding:0 12px;font-weight:600}
+  .ai-launch:hover{background:#e4f3f5;border-color:#75b4bd}
+  .ai-launch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+  .ai-drawer-wrap{position:fixed;inset:0;z-index:40;display:none;background:rgba(22,42,47,.28)}
+  .ai-drawer-wrap.open{display:block}
+  .ai-drawer{position:absolute;top:0;right:0;width:min(460px,100vw);height:100%;background:#fff;border-left:1px solid #d7e4e6;box-shadow:-20px 0 48px rgba(20,58,66,.16);display:flex;flex-direction:column}
+  .ai-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 20px 16px;border-bottom:1px solid #e2ecee}
+  .ai-drawer-head h2{margin:0;font-size:18px;font-weight:650;color:#183e47}.ai-drawer-head p{margin:4px 0 0;font-size:11px;color:#71838a}
+  .ai-close{border:1px solid #d8e4e5;background:#fff;border-radius:8px;width:32px;height:32px;font-size:20px;color:#526970}
+  .ai-settings{padding:14px 20px;border-bottom:1px solid #e2ecee;display:grid;gap:10px}.ai-field{display:grid;gap:5px}.ai-field label{font-size:11px;color:#667b82}.ai-field select{height:36px;border:1px solid #d5e3e5;border-radius:8px;background:#fbfdfd;padding:0 9px;color:#284851}
+  .ai-model-note{font-size:11px;color:#74878d;line-height:1.45}.ai-progress{height:5px;background:#e8f0f1;border-radius:4px;overflow:hidden}.ai-progress i{display:block;width:0;height:100%;background:#277b87;transition:width .2s}
+  .ai-context{padding:12px 20px;border-bottom:1px solid #e2ecee}.ai-context summary{cursor:pointer;font-size:12px;font-weight:650;color:#285963}.ai-context-options{display:grid;gap:7px;margin-top:10px}.ai-context-options label{display:flex;align-items:center;gap:7px;font-size:11px;color:#61767d}.ai-context-options input{accent-color:#287b87}
+  .ai-messages{flex:1;overflow:auto;padding:18px 20px;display:grid;align-content:start;gap:12px;background:#fbfdfd}.ai-message{max-width:88%;padding:11px 12px;border-radius:10px;border:1px solid #e0eaeb;font-size:12px;line-height:1.6;white-space:pre-wrap}.ai-message.user{justify-self:end;background:#e3f2f3;border-color:#c7e3e5;color:#214c55}.ai-message.assistant{justify-self:start;background:#fff;color:#304b52}.ai-source{font-size:10px;color:#73878d;padding:0 20px 8px;background:#fbfdfd}.ai-composer{border-top:1px solid #dfeaec;padding:12px 20px;background:#fff;display:grid;gap:8px}.ai-composer textarea{width:100%;min-height:64px;resize:vertical;border:1px solid #d5e3e5;border-radius:8px;padding:9px;font:inherit;font-size:12px;color:#284851}.ai-compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.ai-compose-row small{font-size:10px;color:#7b8d92}.ai-send{border:0;border-radius:8px;background:#1e6e79;color:#fff;height:34px;padding:0 14px;font-size:12px;font-weight:650}.ai-send:disabled{opacity:.45}.ai-history{padding:8px 20px;border-top:1px solid #e2ecee;display:flex;justify-content:space-between;align-items:center;background:#fff}.ai-history button{border:0;background:none;color:#7a5656;font-size:10px}.ai-history span{font-size:10px;color:#788b91}
+  .ai-ask{border:1px solid #cfe2e4;border-radius:7px;background:#f6fbfb;color:#1e6e79;padding:4px 7px;font-size:10px;cursor:pointer}
+  @media(max-width:700px){.ai-drawer{width:100%}}
 </style></head>
 <body>
   <div class="app">
@@ -248,7 +263,7 @@
       <div class="sidebar-note"><b>虛擬患者示範</b>所有紀錄皆為虛構，可離線閱覽。</div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb">健康紀錄 ／ Dashboard</div><div class="top-actions"><button class="icon-btn" id="printBtn">列印 CV</button><span class="profile"><i class="avatar" aria-hidden="true">V</i><span>虛擬患者</span></span></div></header>
+      <header class="topbar"><div class="crumb">健康紀錄 ／ Dashboard</div><div class="top-actions"><button class="ai-launch" id="aiOpenButton" type="button" aria-haspopup="dialog" aria-controls="aiDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5h10M7 12h6M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg><span>本機 AI</span></button><button class="icon-btn" id="printBtn">列印 CV</button><span class="profile"><i class="avatar" aria-hidden="true">V</i><span>虛擬患者</span></span></div></header>
       <section class="content dashboard-page" id="overviewView"><div class="hero"><div><h1>Health Dashboard</h1><p>虛擬患者健康檢查與歷史數據的單頁摘要。</p></div><button class="primary" id="dashboardPrint">列印 Dashboard</button></div><div class="dashboard-cards"><article class="dashboard-card"><label>健康紀錄</label><strong>9</strong><small>影像與功能檢查</small></article><article class="dashboard-card"><label>追蹤項目</label><strong>2</strong><small>示範狀態</small></article><article class="dashboard-card"><label>資料期間</label><strong>5 年</strong><small>2022–2026</small></article></div><section class="dashboard-section"><div class="dashboard-section-head"><div><h2>健康指標與歷史趨勢</h2><span>虛擬示範資料 · 點擊查看完整歷史</span></div></div><div class="tide-split"><section class="tide-wallets"><h3>核心健康指標</h3><p>目前虛擬患者摘要</p><div class="tide-wallet"><div><b>血壓</b><small>收縮壓／舒張壓</small></div><span>123 / 80</span></div><div class="tide-wallet"><div><b>空腹血糖</b><small>mg/dL</small></div><span>91</span></div><div class="tide-wallet"><div><b>HbA1c</b><small>百分比</small></div><span>5.3%</span></div><div class="tide-wallet"><div><b>腎功能 eGFR</b><small>mL/min/1.73m²</small></div><span>96</span></div></section><section class="tide-chart-area"><div class="dashboard-metrics" id="dashboardMetrics"><article class="dashboard-metric"><div class="dashboard-metric-head"><strong>收縮壓</strong><em>123</em></div><small>mmHg · 正常 90–139</small><svg viewBox="0 0 420 116" aria-label="收縮壓歷史折線圖"><polyline class="dash-line" points="8,74 90,61 170,68 250,44 330,54 412,48" fill="none"/><circle class="dash-point" cx="412" cy="48" r="4"/></svg></article></div></section></div></section><div class="dashboard-lower"><section class="dashboard-section"><div class="dashboard-section-head"><div><h2>檢查活動</h2><span>依日期由新到舊</span></div></div><div class="dashboard-archive"><table class="dashboard-table"><thead><tr><th>日期</th><th>檢查項目</th><th>結果</th><th>狀態</th></tr></thead><tbody id="dashboardAlerts"><tr><td>2026.10.08</td><td><strong>胸腔 X 光</strong></td><td>虛擬示範資料</td><td class="status-red">追蹤</td></tr></tbody></table></div></section><section class="dashboard-section"><div class="dashboard-section-head"><div><h2>健康紀錄索引</h2><span>依日期由新到舊</span></div></div><div class="dashboard-archive"><table class="dashboard-table"><thead><tr><th>日期</th><th>檢查</th><th>部位</th></tr></thead><tbody id="dashboardArchive"><tr><td>2026.10.08</td><td>胸腔 X 光</td><td>胸部</td></tr></tbody></table></div></section></div></section>
       <section class="content" id="bloodView" hidden><div class="hero"><div><div class="eyebrow">BLOOD DATA</div><h1>血液檢查</h1><p>先看某一次健檢的全貌，再挑一個項目查看跨年份的變化。</p></div><button class="secondary" id="bloodToAnalysis">查看異常分析</button></div><div class="blood-toolbar"><div class="segmented" role="tablist" aria-label="血液資料顯示方式"><button class="active" data-blood-mode="snapshot" role="tab">單次總覽</button><button data-blood-mode="trend" role="tab">單項歷次趨勢</button></div><div class="metric-select" id="bloodDateSelectWrap"><label for="bloodDateSelect">選擇檢查日期</label><select id="bloodDateSelect"></select></div><div class="metric-select" id="bloodMetricSelect" hidden><label for="bloodMetric">選擇檢查項目</label><select id="bloodMetric"></select></div></div><div id="bloodSnapshot"><div class="blood-summary" id="bloodSummary"></div><section class="panel blood-chart-panel"><div class="blood-chart-head"><div><h2 id="bloodSnapshotTitle">單次血液數據</h2><p id="bloodSnapshotMeta">以參考區間標記需要留意的項目</p></div></div><table class="blood-table" id="bloodSnapshotTable"></table></section></div><div id="bloodTrend" hidden><section class="panel blood-chart-panel"><div class="blood-chart-head"><div><h2 id="bloodTrendTitle">歷年趨勢</h2><p id="bloodTrendMeta">橫軸為實際日期，縱軸為檢查單位</p></div></div><div class="blood-trend-layout"><div><div id="bloodChart"></div><p class="blood-caption">圖表會依實際日期間隔定位，縱軸依該項目數值範圍與單位刻度縮放。</p></div><aside class="blood-history" aria-label="歷次數據明細"><div class="blood-history-head"><strong>每次檢查</strong><span>日期 · 數值</span></div><div id="bloodTrendList"></div></aside></div></section></div></section>
       <section class="content" id="recordsView" hidden><div class="hero"><div><div class="eyebrow">RECORDS</div><h1>檢查紀錄</h1><p>按檢查時間與類型整理所有資料。</p></div></div><section class="panel"><div class="panel-head"><div><h2 class="panel-title">所有時間軸紀錄</h2><div class="panel-sub" id="recordCountLabel">完整檢查摘要</div></div></div><div class="timeline" id="timelineAll"></div></section></section>
@@ -257,6 +272,22 @@
       </main>
   </div>
   <div class="cv-sheet"><h1>Personal Health CV｜虛擬患者示範</h1><div class="cv-meta">此頁只展示前端架構與互動元件，未載入個人健檢資料。</div><div class="cv-grid"><div><h2>示範數值</h2><p>血壓、血糖、血液趨勢與影像索引皆使用虛擬資料。</p></div><div><h2>示範狀態</h2><p>以正常、追蹤、異常三色狀態展示閱讀流程。</p></div></div></div><div class="report-modal-wrap" id="reportModal" aria-hidden="true"><article class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle"><div class="report-modal-head"><div><div class="report-modal-kicker">整理後的檢查報告</div><h2 id="reportModalTitle">檢查報告</h2><div class="report-modal-date" id="reportModalDate"></div></div><button class="report-close" id="closeReportModal" type="button" aria-label="關閉報告">×</button></div><dl class="report-fields"><dt>檢查日期</dt><dd id="reportFieldDate"></dd><dt>檢查項目</dt><dd id="reportFieldExam"></dd><dt>檢查結果</dt><dd id="reportFieldResult"></dd></dl><h3 class="report-section-title">完整報告內容</h3><div class="report-body" id="reportBody"></div><p class="report-note">此頁為從目前檢查資料整理的閱讀版，診斷與後續處置仍請以原始報告及醫師判讀為準。</p></article></div>
+  <div class="ai-drawer-wrap" id="aiDrawer" aria-hidden="true">
+    <aside class="ai-drawer" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+      <header class="ai-drawer-head"><div><h2 id="aiTitle">本機 AI</h2><p id="aiStatus">尚未載入模型</p></div><button class="ai-close" id="aiCloseButton" type="button" aria-label="關閉本機 AI">×</button></header>
+      <section class="ai-settings" aria-label="模型設定">
+        <div class="ai-field"><label for="aiModelSelect">模型</label><select id="aiModelSelect"><option value="">載入模型清單…</option></select></div>
+        <div class="ai-model-note" id="aiModelNote">第一次使用需要網路下載模型；完成後模型會保存在此瀏覽器，可離線使用。</div>
+        <div class="ai-progress" id="aiProgressWrap" hidden><i id="aiProgressBar"></i></div>
+        <button class="secondary" id="aiLoadButton" type="button">安裝／載入模型</button>
+      </section>
+      <details class="ai-context" open><summary>使用資料</summary><div class="ai-context-options" id="aiContextOptions"></div></details>
+      <div class="ai-messages" id="aiMessages"><div class="ai-message assistant">選擇模型後，我可以協助整理檢查結果與一般健康資訊。這不是診斷或處方服務。</div></div>
+      <div class="ai-source" id="aiSourceLine">尚未選取檢查資料</div>
+      <form class="ai-composer" id="aiComposer"><textarea id="aiInput" placeholder="例如：請說明這次檢查與過去紀錄的差異" aria-label="輸入給本機 AI 的問題"></textarea><div class="ai-compose-row"><small>回答只在本機產生</small><button class="ai-send" id="aiSendButton" type="submit" disabled>送出</button></div></form>
+      <div class="ai-history"><select id="aiConversationSelect" aria-label="選擇本機對話"><option value="">本次對話</option></select><button id="aiRenameButton" type="button">重新命名</button><button id="aiDeleteButton" type="button">刪除本次</button><button id="aiClearButton" type="button">清除全部</button><span id="aiHistoryCount">本機對話 0 則</span></div>
+    </aside>
+  </div>
   <div class="toast" id="toast"></div>
 <template id="bodyArt">
 <svg class="anatomy-map" viewBox="0 0 560 676" role="group" aria-labelledby="atlasTitle atlasDesc">
@@ -742,7 +773,9 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
       const chart=document.querySelector('#bloodChart');if(chart){new MutationObserver(renderHistory).observe(chart,{childList:true});renderHistory()}
       document.addEventListener('change',e=>{if(e.target?.id==='bloodMetric')setTimeout(renderHistory,0)})
     })();
+    window.healthCvData = { examEvents, bloodMetrics, bloodDatesChart, demoMode };
   </script>
+  <script type="module" src="webllm-ai.js"></script>
 </body>
 </html>
 

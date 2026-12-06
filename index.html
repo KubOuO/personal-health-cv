@@ -778,6 +778,15 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
       const open = document.querySelector('#aiOpenButton');
       const close = document.querySelector('#aiCloseButton');
       if (!drawer || !open) return;
+      const modelSelect = document.querySelector('#aiModelSelect');
+      if (modelSelect && modelSelect.options.length === 1) {
+        modelSelect.innerHTML = '<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">輕量中文模型 · 適合一般筆電 · 約 1 GB</option><option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">平衡中文模型 · 建議選擇 · 約 2 GB</option><option value="Qwen2.5-7B-Instruct-q4f16_1-MLC">高效能中文模型 · 需要較新 GPU · 約 4–5 GB</option>';
+        modelSelect.value = 'Qwen2.5-3B-Instruct-q4f16_1-MLC';
+      }
+      const note = document.querySelector('#aiModelNote');
+      if (note && note.textContent.includes('抽屜仍可開啟')) {
+        note.textContent = '輕量／平衡／高效能三種模型可依電腦效能選擇。第一次使用需要網路下載，完成後由瀏覽器本機執行。';
+      }
       const show = () => {
         drawer.classList.add('open');
         drawer.setAttribute('aria-hidden','false');
@@ -787,6 +796,14 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
       close?.addEventListener('click', () => {
         drawer.classList.remove('open');
         drawer.setAttribute('aria-hidden','true');
+      });
+      document.querySelector('#aiLoadButton')?.addEventListener('click', () => {
+        if (!window.__healthCvAiReady) {
+          const status = document.querySelector('#aiStatus');
+          const note = document.querySelector('#aiModelNote');
+          if (status) status.textContent = 'AI 模組尚未載入';
+          if (note) note.textContent = '請使用 http://127.0.0.1:8000/index.html 開啟，避免 file:// 阻擋 JavaScript module。';
+        }
       });
       drawer.addEventListener('click', event => {
         if (event.target === drawer) {

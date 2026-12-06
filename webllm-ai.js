@@ -465,6 +465,7 @@ function initLocalAi() {
     setStatus('WebGPU 不可用');
     setModelNote('AI 暫不可用；圖表與檢查資料仍可正常使用。請改用支援 WebGPU 的桌面 Chrome 或 Edge。');
   }
+  window.__healthCvAiReady = true;
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLocalAi);

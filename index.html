@@ -773,6 +773,36 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
       const chart=document.querySelector('#bloodChart');if(chart){new MutationObserver(renderHistory).observe(chart,{childList:true});renderHistory()}
       document.addEventListener('change',e=>{if(e.target?.id==='bloodMetric')setTimeout(renderHistory,0)})
     })();
+    (function setupAiDrawerFallback(){
+      const drawer = document.querySelector('#aiDrawer');
+      const open = document.querySelector('#aiOpenButton');
+      const close = document.querySelector('#aiCloseButton');
+      if (!drawer || !open) return;
+      const show = () => {
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden','false');
+        document.querySelector('#aiInput')?.focus();
+      };
+      open.addEventListener('click', show);
+      close?.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden','true');
+      });
+      drawer.addEventListener('click', event => {
+        if (event.target === drawer) {
+          drawer.classList.remove('open');
+          drawer.setAttribute('aria-hidden','true');
+        }
+      });
+      window.setTimeout(() => {
+        if (!window.__healthCvAiReady) {
+          const status = document.querySelector('#aiStatus');
+          const note = document.querySelector('#aiModelNote');
+          if (status) status.textContent = 'AI 模組尚未載入';
+          if (note) note.textContent = '抽屜仍可開啟，但模型功能未啟動。請用支援模組載入的方式開啟此頁，或查看瀏覽器主控台錯誤。';
+        }
+      }, 1200);
+    })();
     window.healthCvData = { examEvents, bloodMetrics, bloodDatesChart, demoMode };
   </script>
   <script type="module" src="webllm-ai.js"></script>

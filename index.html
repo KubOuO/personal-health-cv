@@ -225,6 +225,13 @@
 <style>    .anatomy-stage{background:#fffdf9;border:1px solid #e7ddd3}.anatomy-map{background:#fffdf9}.map-grid{stroke:#eadfd4;opacity:.35}.map-skin{fill:url(#map-skin);stroke:#a98267}.map-contour{stroke:#b79886}.map-leader{stroke:#a68d7c}.map-pin{fill:#fffdf9;stroke:#8d7466}.map-chip{fill:#fffdf9;stroke:#cbb9aa}.map-label{fill:#4a3931}.atlas-labels{font-family:inherit}.atlas-label{font-size:10px;font-weight:700;letter-spacing:.02em}.atlas-dot{stroke:#fffdf9;stroke-width:2}.atlas-leader{fill:none;stroke-width:1}.atlas-label.lung{fill:#d54b86}.atlas-dot.lung{fill:#d54b86}.atlas-label.heart{fill:#cf2c2c}.atlas-dot.heart{fill:#cf2c2c}.atlas-label.liver{fill:#81402b}.atlas-dot.liver{fill:#81402b}.atlas-label.stomach{fill:#e26d15}.atlas-dot.stomach{fill:#e26d15}.atlas-label.spleen{fill:#6e3f92}.atlas-dot.spleen{fill:#6e3f92}.atlas-label.pancreas{fill:#b47b0c}.atlas-dot.pancreas{fill:#b47b0c}.atlas-label.kidneys{fill:#276cb4}.atlas-dot.kidneys{fill:#276cb4}.atlas-label.large{fill:#2f7e49}.atlas-dot.large{fill:#2f7e49}.atlas-label.small{fill:#c35584}.atlas-dot.small{fill:#c35584}.anatomy-stage-bar{background:#fffdf9;color:#766357;border-top-color:#e7ddd3}</style>
 <style>
 .atlas-map{display:block;width:100%;height:clamp(500px,46vw,700px);background:#fffdf9}.atlas-torso{opacity:.98}.atlas-contour{fill:none;stroke:#cfa98e;stroke-width:1.2;opacity:.5}.atlas-airway{fill:none;stroke:#77a8ba;stroke-width:3}.atlas-vessels{fill:none;stroke-linecap:round}.atlas-branch{fill:none;stroke:#a0526d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.82}.atlas-fine{stroke-width:1.1;opacity:.65}.atlas-sheen{fill:none;stroke:#f2be91;stroke-width:1.5;opacity:.6}.atlas-labels g{cursor:pointer;outline:none}.atlas-labels g path{fill:none;stroke:var(--organ-ink);stroke-width:2}.atlas-labels g circle{fill:var(--organ-ink);stroke:#fffdf9;stroke-width:2}.atlas-labels g text{fill:var(--organ-ink);font-size:16px;font-weight:700;letter-spacing:.02em}.atlas-labels g:hover text,.atlas-labels g:focus-visible text{text-decoration:underline;text-underline-offset:3px}.atlas-labels g:hover circle,.atlas-labels g:focus-visible circle{filter:drop-shadow(0 0 3px var(--organ-ink))}.anatomy-stage{background:#fffdf9;border:1px solid #e7ddd3}.anatomy-map{background:#fffdf9}.map-skin{fill:url(#map-skin);stroke:#a98267}.map-contour{stroke:#b79886}.map-leader{stroke:#a68d7c}.map-pin{fill:#fffdf9;stroke:#8d7466}.map-chip{fill:#fffdf9;stroke:#b7a99d}.map-label{fill:#4a3931}.anatomy-stage-bar{background:#fffdf9;color:#766357;border-top-color:#e7ddd3}.anatomy-stage[data-organ] .map-organ:not(.selected){opacity:.48}.anatomy-stage .map-organ:is(.selected,:hover,:focus-visible){opacity:1;filter:drop-shadow(0 0 2px #b55c62)}@media(max-width:700px){.atlas-map{height:clamp(440px,125vw,620px)}.atlas-labels g text{font-size:14px}}
+</style>
+<style>
+  /* The anatomy viewer is intentionally paused while the dashboard information architecture is simplified. */
+  .dashboard-body{display:none!important}
+  .tide-stat-top{display:grid;gap:8px}
+  .tide-stat-top h2{margin:0;font-size:14px;font-weight:600}
+  .tide-stat-top strong{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
 </style></head>
 <body>
   <div class="app">
@@ -237,7 +244,7 @@
         <button data-view="insights"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l3-4 3 2 5-7"/></svg><span>檢查分析</span></button>
         <button data-view="blood"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 1 1-12 0c0-4.6 6-11 6-11Z"/><path d="M9 15c.4 1.5 1.5 2.3 3 2.5"/></svg><span>血液數據</span></button>
       </nav>
-      <div class="tide-side-links" aria-label="Dashboard 區塊"><a href="#activity">檢查活動</a><a href="#trends">歷次趨勢</a><a href="#anatomy">人體部位</a><a href="#archive">健康紀錄索引</a></div>
+      <div class="tide-side-links" aria-label="Dashboard 區塊"><a href="#activity">檢查活動</a><a href="#trends">歷次趨勢</a><a href="#archive">健康紀錄索引</a></div>
       <div class="sidebar-note"><b>虛擬患者示範</b>所有紀錄皆為虛構，可離線閱覽。</div>
     </aside>
     <main class="main">
@@ -513,6 +520,7 @@
 
     function initBodyMap() {
       const mount = $('#anatomyMount');
+      if (!mount || !$('#bodyArt')) return;
       const fragment = $('#bodyArt').content.cloneNode(true);
       mount.replaceChildren(fragment);
       mount.insertAdjacentHTML('beforeend','<div class="anatomy-stage-bar"><span>成人前視圖</span><span>器官位置示意</span></div>');
@@ -587,7 +595,6 @@
       activity.id = 'activity';
       archive.id = 'archive';
       activity.querySelector('h2').textContent = '檢查活動';
-      view.querySelector('.dashboard-body').closest('.dashboard-section').id = 'anatomy';
       view.querySelector('#timeline').closest('.dashboard-section').id = 'exam-timeline';
       highlights.after(activity, trendSection);
       view.append(archive);
@@ -690,10 +697,21 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
       const draw=()=>{const a=bloodMetrics[ma.value],b=bloodMetrics[mb.value],dates=bloodDatesChart,width=820,height=270,left=58,right=58,top=22,bottom=42,plotW=width-left-right,plotH=height-top-bottom;const all=a.values.concat(b.values),min=Math.min(...all),max=Math.max(...all),pad=(max-min||1)*.12,yMin=min-pad,yMax=max+pad,x=i=>left+(i/(dates.length-1||1))*plotW,y=v=>top+(yMax-v)/(yMax-yMin)*plotH,pts=m=>m.values.map((v,i)=>x(i)+','+y(v)).join(' '),grid=[0,1,2,3,4].map(i=>{const yy=top+plotH*i/4;return '<line x1="'+left+'" y1="'+yy+'" x2="'+(left+plotW)+'" y2="'+yy+'" class="chart-grid"/><text x="'+(left-8)+'" y="'+(yy+3)+'" text-anchor="end" class="chart-axis">'+(yMax-(yMax-yMin)*i/4).toFixed(1)+'</text>'}).join(''),labels=dates.map((d,i)=>(i===0||i===dates.length-1||i%3===0)?'<text x="'+x(i)+'" y="'+(height-14)+'" text-anchor="middle" class="chart-axis">'+d.slice(0,7).replace('-','.')+'</text>':'').join('');let marks=grid+'<line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+(top+plotH)+'" class="chart-axis-line"/><line x1="'+left+'" y1="'+(top+plotH)+'" x2="'+(left+plotW)+'" y2="'+(top+plotH)+'" class="chart-axis-line"/>';if($('#cvChartMode').value==='bar'){marks+=b.values.map((v,i)=>'<rect x="'+(x(i)-5)+'" y="'+y(v)+'" width="10" height="'+(top+plotH-y(v))+'" fill="#b97924" opacity=".48"><title>'+dates[i]+'：'+v+' '+b.unit+'</title></rect>').join('')}else{marks+='<polyline points="'+pts(b)+'" fill="none" stroke="#b97924" stroke-width="2" stroke-linejoin="round"/>'}marks+='<polyline points="'+pts(a)+'" fill="none" stroke="#246456" stroke-width="2.5" stroke-linejoin="round"/>'+a.values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#fff" stroke="#246456" stroke-width="1.8"><title>'+dates[i]+'：'+v+' '+a.unit+'</title></circle>').join('')+labels;$('#cvTrendChart').innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+a.name+'與'+b.name+'歷史比較">'+marks+'</svg><div class="chart-legend"><span><i class="legend-dot" style="background:#246456"></i>'+a.name+'（'+a.unit+'）</span><span><i class="legend-dot" style="background:#b97924"></i>'+b.name+'（'+b.unit+'）</span></div>'};ma.onchange=draw;mb.onchange=draw;$('#cvChartMode').onchange=draw;draw();$('#printCvDashboard').onclick=()=>window.print();
     }
 
+    function simplifyDashboardChrome(){
+      document.querySelector('.tide-side-links a[href="#anatomy"]')?.remove();
+      document.querySelector('#bodyArt')?.remove();
+      const anatomy = document.querySelector('#overviewView .dashboard-body');
+      anatomy?.closest('.dashboard-section')?.remove();
+      document.querySelectorAll('.eyebrow, .panel-sub, .hero p').forEach(node => node.remove());
+      document.querySelectorAll('#overviewView .dashboard-section-head > span, #overviewView .dashboard-card p, #overviewView .dashboard-card small, #overviewView .tide-wallets > p, #overviewView .tide-chart-area > p').forEach(node => node.remove());
+    }
+
     setupDashboard();
+    simplifyDashboardChrome();
     setupExamAccordions();
     setupInsightsLayout();
     setupMedicalCv();
+    simplifyDashboardChrome();
     renderCvMetricCharts();
     initBodyMap();
     initBlood();

@@ -802,7 +802,7 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
           const status = document.querySelector('#aiStatus');
           const note = document.querySelector('#aiModelNote');
           if (status) status.textContent = 'AI 模組尚未載入';
-          if (note) note.textContent = '請使用 http://127.0.0.1:8000/index.html 開啟，避免 file:// 阻擋 JavaScript module。';
+          if (note) note.textContent = 'AI 執行元件尚未啟動。請重新整理頁面；第一次安裝模型時需要網路。';
         }
       });
       drawer.addEventListener('click', event => {
@@ -822,7 +822,7 @@ document.body.appendChild(metricModal);const closeMetric=()=>{metricModal.classL
     })();
     window.healthCvData = { examEvents, bloodMetrics, bloodDatesChart, demoMode };
   </script>
-  <script type="module" src="webllm-ai.js"></script>
+  <script src="webllm-ai.js" defer></script>
 </body>
 </html>
 

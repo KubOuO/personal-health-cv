@@ -11,7 +11,7 @@ Offline-first frontend concept for a personal health examination CV.
 - Examination timeline, status grouping, report modal, and print view
 - Local read-only frontend architecture for future project-managed data integration
 
-Open `index.html` directly in a browser to preview the dashboard.
+Open `index.html` directly in a current desktop Chrome or Edge browser to preview the dashboard and use the local AI panel.
 
 ## Local AI branch
 

@@ -27,6 +27,7 @@ const MODEL_CATALOG = [
 
 const AI_DB = 'health-cv-local-ai';
 const AI_STORE = 'conversations';
+const modelStorage = new Map();
 const state = {
   engine: null,
   webllm: null,
@@ -40,8 +41,18 @@ const state = {
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
+function importModuleFromText(source, sourceUrl) {
+  const baseUrl = sourceUrl.slice(0, sourceUrl.lastIndexOf('/') + 1);
+  const rewritten = source
+    .replace(/from\s*(["'])\.\//g, `from $1${baseUrl}`)
+    .replace(/import\s*\(\s*(["'])\.\//g, `import($1${baseUrl}`);
+  const blobUrl = URL.createObjectURL(new Blob([rewritten], { type: 'text/javascript' }));
+  return import(blobUrl).finally(() => URL.revokeObjectURL(blobUrl));
+}
+
 function openDatabase() {
   return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
     const request = indexedDB.open(AI_DB, 1);
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -193,14 +204,26 @@ function selectedModel() {
   return MODEL_CATALOG.find(model => model.id === $('#aiModelSelect')?.value) || MODEL_CATALOG[1];
 }
 
+function saveSelectedModel(id) {
+  try { localStorage.setItem('health-cv-ai-model', id); }
+  catch { modelStorage.set('health-cv-ai-model', id); }
+}
+
+function loadSelectedModel() {
+  try { return localStorage.getItem('health-cv-ai-model'); }
+  catch { return modelStorage.get('health-cv-ai-model') || ''; }
+}
+
 function renderModelOptions() {
   const select = $('#aiModelSelect');
   if (!select) return;
   select.innerHTML = MODEL_CATALOG.map(model => `<option value="${model.id}">${model.label} · ${model.tier} · ${model.size}</option>`).join('');
   const recommended = MODEL_CATALOG[1];
-  select.value = recommended.id;
+  const saved = loadSelectedModel();
+  select.value = MODEL_CATALOG.some(model => model.id === saved) ? saved : recommended.id;
   select.addEventListener('change', () => {
     const model = selectedModel();
+    saveSelectedModel(model.id);
     setModelNote(`${model.note}。${model.memory}。第一次使用需要下載模型。`);
     if (state.engine && state.modelId !== model.id) {
       state.engine = null;
@@ -209,7 +232,8 @@ function renderModelOptions() {
       setStatus('模型已變更，請重新載入');
     }
   });
-  setModelNote(`${recommended.note}。${recommended.memory}。第一次使用需要下載模型。`);
+  const initial = selectedModel();
+  setModelNote(`${initial.note}。${initial.memory}。第一次使用需要下載模型。`);
 }
 
 function renderContextOptions() {
@@ -295,7 +319,12 @@ function systemPrompt() {
 
 async function loadWebLLM() {
   if (!navigator.gpu) throw new Error('此瀏覽器沒有可用的 WebGPU');
-  if (!state.webllm) state.webllm = await import('https://esm.run/@mlc-ai/web-llm');
+  if (!state.webllm) {
+    const moduleUrl = 'https://esm.run/@mlc-ai/web-llm';
+    const response = await fetch(moduleUrl, { mode: 'cors', cache: 'force-cache' });
+    if (!response.ok) throw new Error(`無法下載 WebLLM 執行元件（HTTP ${response.status}）`);
+    state.webllm = await importModuleFromText(await response.text(), moduleUrl);
+  }
   return state.webllm;
 }
 

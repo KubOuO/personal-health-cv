@@ -11,6 +11,12 @@
 5. 開啟檔案後直接進入原本 Tidewell 樣式的 Dashboard。頁首可匯入、手動新增、列印及切換檔案。空檔案會顯示匯入第一份報告的入口。可從健康紀錄索引開啟既有紀錄，對照原始報告並儲存更正。
 6. 列印 CV 時同時顯示預覽和勾選項目。預設包含基本健康摘要、異常與追蹤事項及重要趨勢。以兩頁為目標，預覽會標記第 3 頁起的內容。使用者可取消勾選個別事項和趨勢，也可以照原頁數列印。
 
+## 家庭健康檔案
+
+- Dashboard 第一區可編輯基本資料、過敏與病史及健康摘要。「屏蔽個人資料」遮罩頁首名稱與摘要，隱藏體重、BMI 和用藥。切換檔案後恢復預設顯示。
+- 體重可保留同日多筆，BMI 按目前身高回算。用藥日期包含起訖當天，結束日期可留白。可在完整用藥紀錄查看非目前用藥。
+- 「基本資料」「體重／BMI 趨勢」「目前用藥」可獨立加入醫療 CV，預設未勾選。Dashboard 的屏蔽設定與列印勾選各自獨立。
+
 ## 本機資料保存
 
 - 每份健康檔案獨立保存。程式以 Windows DPAPI 使用目前的 Windows 帳號加密各份健康檔案及原始報告副本。
@@ -21,11 +27,13 @@
 
 雙擊 `desktop\build\PersonalHealthCV.exe`，可選「開啟示範」或建立自己的健康檔案。從 Dashboard 頁首選「匯入報告」或手動新增。要存成 PDF，按「列印醫療 CV」，在預覽中選「列印／另存 PDF」，再選 Windows 的 Microsoft Print to PDF。
 
-試用時可選用 `desktop\demo-report.csv`。CSV、Markdown 表格、Tab 分隔文字及 Word 表格若有「日期、檢查項目、結果」等欄名，程式會預填可核對的紀錄。也可以加上「單位、參考範圍、狀態、類別」。段落式報告可對照左側文字，按「新增一列」逐筆填寫。未填類別時會依常見檢查名稱提供可更正的分類。
+試用時可選用 `desktop\demo-report.csv`。CSV、Markdown 表格及 Tab 分隔文字若有「日期、檢查項目、結果」等欄名，程式會預填可核對的紀錄。Word 也支援日期寫在表格前的檢驗表格、以欄位名稱標記的病例，以及以日期開頭的常見影像或功能檢查段落。可帶入原文提供的「單位、參考範圍、狀態、類別」。若格式未辨識，可對照左側文字補填。未填類別時會依常見檢查名稱提供可更正的分類。
 
 文字格式每份上限 2 MB，Word 每份上限 20 MB，內文 XML 上限 12 MB。每份報告最多可確認 1,000 筆紀錄。
 
 Windows Forms 以 Microsoft Edge WebView2 Runtime 載入本機 HTML Dashboard。健康檔案仍存於目前 Windows 帳號的本機應用程式資料目錄，由 Windows DPAPI 保護，含原始報告副本。既有桌面檔案可直接開啟。原專案資料夾的報告可自行選取匯入。
+
+本機 AI 由 Windows Forms 向同一台電腦的 Ollama 送出請求。匯入核對支援手動啟動擷取，驗證欄位有對應原文並以同色標記，仍由使用者確認後儲存。問答可使用目前檔案中選出的檢查紀錄，或核對中的報告文字。對話保留於視窗記憶體，關閉即清除。可選現有的本機 Gemma 或 Ollama 文字模型。
 
 用 `desktop\build.ps1 -Test` 建置試用版。用 `desktop\build.ps1 -Release -Test` 建置正式設定，產物位於 `desktop\build\release`，排除示範按鈕與示範資料。建置可用 `-WebView2Sdk` 指定解壓縮的 Microsoft.Web.WebView2 NuGet 套件根目錄。執行時需將建置產物中的 WebView2 DLL、`PersonalHealthCV.exe.config` 與執行檔放在同一個資料夾。程式支援 PerMonitorV2 DPI 縮放，列印預覽直接依視窗尺寸重新繪製。
 
@@ -33,4 +41,4 @@ Windows Forms 以 Microsoft Edge WebView2 Runtime 載入本機 HTML Dashboard。
 
 - Windows 安裝程式、個別檔案密碼與跨電腦加密備份及還原。
 - 直接匯入 Excel（.xlsx）、獨立時間欄、段落自動擷取及 PDF／圖片／DICOM 匯入。
-- 可選的本機 AI 判讀。Gemma 模型仍在驗證階段。規劃讓使用者點選後擷取，原文與核對欄位以同色標記，確認後才儲存。模型連接方式預留擴充至其他本機模型、連線模型與 AI bot。
+- 評估其他模型連接方式與圖片文字擷取。

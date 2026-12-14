@@ -132,13 +132,28 @@ namespace HealthCv
                 (uri != null && uri.StartsWith(DashboardUrl + "#", StringComparison.Ordinal));
         }
 
-        internal void Update(Profile profile, bool demo, string notice)
+        internal void Update(Profile profile, bool demo, string notice, bool masked = false)
         {
+            string today = DesktopApp.TodayText();
             snapshot = new {
-                version = ++revision, name = profile.Name, summary = profile.Summary, demo, notice,
+                version = ++revision, name = masked ? "***" : profile.Name, demo, notice, masked,
+                personal = masked ? null : new {
+                    fields = profile.Details.DisplayFields(DateTime.Today.Year).Select(field => new { label = field.Key, value = field.Value }).ToArray(),
+                    summary = profile.Summary, height = profile.Details.HeightCm,
+                    weights = profile.Weights.Select((entry, index) => new {
+                        index, date = entry.Date, kg = entry.Kg, bmi = entry.Bmi(profile.Details.HeightCm), notes = entry.Notes
+                    }).OrderBy(entry => entry.date).ToArray(),
+                    medications = profile.Medications.Select((entry, index) => new {
+                        index, name = entry.Name, dose = entry.Dose, frequency = entry.Frequency, purpose = entry.Purpose,
+                        start = entry.StartDate, end = entry.EndDate, physician = entry.Physician, notes = entry.Notes,
+                        current = entry.IsCurrent(today)
+                    }).OrderByDescending(entry => entry.current).ThenByDescending(entry => entry.start).ToArray()
+                },
                 records = profile.Records.Select((r, index) => new {
                     index, date = r.Date, item = r.Item, result = r.Result, unit = r.Unit,
-                    range = r.Range, status = r.Status, category = r.DisplayCategory(), value = r.NumericValue()
+                    range = r.Range, status = r.NeedsConfirmation ? "待確認" : r.Status,
+                    canReviewStatus = !demo && !masked && r.NeedsConfirmation,
+                    category = r.DisplayCategory(), value = r.NumericValue()
                 }).ToArray()
             };
             Publish();

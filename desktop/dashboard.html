@@ -30,6 +30,21 @@
     .dashboard-table td, .dashboard-table th { font-size:14px; }
     .dashboard-table td { overflow-wrap:anywhere; }
     .dashboard-table th:last-child, .dashboard-table td:last-child { text-align:center; vertical-align:middle; }
+    .personal-section { margin-bottom:20px; overflow:hidden; }
+    .personal-section .dashboard-section-head { flex-wrap:wrap; gap:10px; }
+    .personal-section button { min-height:40px; }
+    .personal-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .personal-section-body { padding:16px 20px; }
+    .personal-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:14px 24px; margin:0; }
+    .personal-fields dt { color:var(--tide-ink3); margin-bottom:3px; }
+    .personal-fields dd { margin:0; }
+    .personal-fields dd, .personal-section td { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .family-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px; }
+    .family-charts > div { min-width:0; }
+    .family-charts svg { width:100%; height:auto; display:block; }
+    .personal-section .dashboard-table { min-width:550px; }
+    .personal-section details > summary { cursor:pointer; min-height:40px; padding-block:8px; }
+    .personal-section details .dashboard-archive { margin-top:8px; }
     .dashboard-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
     .dashboard-metric { width:100%; color:inherit; text-align:left; display:block; }
     .dashboard-metric svg { height:auto; width:100%; display:block; }
@@ -65,6 +80,12 @@
     .profile-card { display:grid; grid-template-columns:44px minmax(0,1fr) 18px; align-items:center; gap:14px; min-height:96px; padding:18px; text-align:left; border:1px solid #aabcc5; border-radius:14px; background:white; color:var(--tide-ink); font-size:19px; font-weight:650; }
     .profile-card:hover { background:#f4fafb; border-color:var(--tide-primary); }
     .profile-card:active { background:var(--tide-soft); }
+    .profile-entry { min-width:0; display:grid; gap:6px; }
+    .profile-entry .profile-card { width:100%; }
+    .profile-entry-actions { display:flex; flex-wrap:wrap; gap:4px 10px; padding:0 6px; }
+    .picker-content .profile-entry-actions button { min-height:38px; padding:4px 8px; border:0; border-radius:7px; background:transparent; color:var(--tide-primary700); font-size:14px; }
+    .picker-content .profile-entry-actions button:hover { background:var(--tide-soft); }
+    .picker-content .profile-entry-actions .profile-delete { color:#a62c37; }
     .profile-card span:nth-child(2) { overflow-wrap:anywhere; }
     .profile-avatar { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:var(--tide-soft); color:var(--tide-primary700); }
     .profile-avatar svg, .profile-arrow { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -92,13 +113,15 @@
       .profile-grid { gap:10px; margin-bottom:12px; }
       .picker-demo { margin-top:8px; }
     }
-    #profileSummary { margin:0 0 18px; white-space:pre-wrap; overflow-wrap:anywhere; }
     .tide-chart-area #activityChart { max-width:100%; overflow:visible; padding:8px 0 16px; grid-template-columns:18px minmax(0,1fr); }
     .activity-plot { overflow-x:auto; overflow-y:hidden; min-width:0; padding:0 2px 28px; }
     .dashboard-timeline .event-note { white-space:pre-wrap; overflow-wrap:anywhere; }
     .archive-category { white-space:nowrap; }
     .tide-wallet-grid .tide-wallet strong { font-size:15px; }
     .archive-status.unknown { color:#45545e; background:#eef2f4; }
+    #activity .ai-status { min-height:34px; height:auto; border:1px solid #9cb4bd; color:var(--tide-primary700); font:inherit; font-size:.9em; font-weight:650; cursor:pointer; }
+    #activity .ai-status:hover { background:#e1f0f3; border-color:var(--tide-primary); }
+    #activity .ai-status:focus-visible { outline:2px solid var(--tide-primary); outline-offset:2px; }
     @media(max-width:1050px) { .app { grid-template-columns:176px minmax(0,1fr); } .content { padding-inline:20px; } }
     @media(max-width:760px) { .app { grid-template-columns:minmax(0,1fr); } .sidebar { display:none; } .topbar { padding-inline:16px; } .dashboard-cards { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); } .metric-modal-layout { grid-template-columns:1fr; } }
     @media(max-width:440px) { .dashboard-metrics { grid-template-columns:1fr; } }
@@ -142,14 +165,46 @@
         <div class="top-actions">
           <button class="primary" data-command="import">匯入報告</button>
           <button class="icon-btn" data-command="add">手動新增</button>
+          <button class="icon-btn" data-command="ai" type="button">本機 AI</button>
           <button class="icon-btn" data-command="print">列印醫療 CV</button>
           <button class="icon-btn" data-command="profiles">切換健康檔案</button>
         </div>
         <p class="message" id="notice" role="status" hidden></p>
       </header>
       <div class="content dashboard-page">
-        <div class="hero"><h1>Health Dashboard</h1><button class="secondary" id="summaryButton" data-command="summary">編輯健康摘要</button></div>
-        <p id="profileSummary" hidden></p>
+        <div class="hero"><h1>Health Dashboard</h1></div>
+        <section class="dashboard-section personal-section" aria-labelledby="personalHeading">
+          <div class="dashboard-section-head">
+            <h2 id="personalHeading">個人基本資料</h2>
+            <div class="personal-actions">
+              <button type="button" class="secondary" data-command="details">編輯基本資料</button>
+              <button type="button" class="secondary" id="privacyButton" data-command="privacy" aria-pressed="false">屏蔽個人資料</button>
+            </div>
+          </div>
+          <div class="personal-section-body" id="personalFields"></div>
+        </section>
+        <section class="dashboard-section personal-section" id="familyWeight" hidden>
+          <div class="dashboard-section-head"><h2>體重／BMI</h2><button type="button" class="secondary" data-command="weight">新增體重</button></div>
+          <div class="personal-section-body" id="weightTrends" hidden>
+            <p id="bmiBasis" hidden></p>
+            <div class="family-charts" id="weightCharts"></div>
+          </div>
+          <div class="dashboard-archive" tabindex="0" aria-label="歷次體重">
+            <table class="dashboard-table"><thead><tr><th scope="col">日期</th><th scope="col">體重（kg）</th><th scope="col" id="bmiHeading" hidden>BMI</th><th scope="col">備註</th><th scope="col" class="family-edit">編輯</th></tr></thead><tbody id="weightRows"></tbody></table>
+          </div>
+        </section>
+        <section class="dashboard-section personal-section" id="familyMedications" hidden>
+          <div class="dashboard-section-head"><h2>目前用藥</h2><button type="button" class="secondary" data-command="medication">新增用藥</button></div>
+          <div class="dashboard-archive" tabindex="0" aria-label="目前用藥">
+            <table class="dashboard-table"><thead><tr><th scope="col">藥名</th><th scope="col">劑量／頻率</th><th scope="col">使用期間</th><th scope="col">用途／備註</th><th scope="col" class="family-edit">編輯</th></tr></thead><tbody id="currentMedicationRows"></tbody></table>
+          </div>
+          <details class="personal-section-body" id="medicationHistory">
+            <summary>完整用藥紀錄</summary>
+            <div class="dashboard-archive" tabindex="0" aria-label="完整用藥紀錄">
+              <table class="dashboard-table"><thead><tr><th scope="col">藥名</th><th scope="col">劑量／頻率</th><th scope="col">使用期間</th><th scope="col">用途／備註</th><th scope="col" class="family-edit">編輯</th></tr></thead><tbody id="allMedicationRows"></tbody></table>
+            </div>
+          </details>
+        </section>
         <section class="dashboard-section empty-dashboard" id="blank" hidden>
           <h2>尚無檢查紀錄</h2><button class="primary" data-command="import">匯入第一份報告</button><button class="secondary" data-command="add">手動輸入</button>
         </section>

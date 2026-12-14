@@ -25,7 +25,8 @@ namespace HealthCv
         }
 
         internal MedicalCv(Profile profile, bool showSummary, bool showAlerts, bool showTrends,
-            HashSet<Record> includedAlerts = null, HashSet<string> includedTrends = null)
+            HashSet<Record> includedAlerts = null, HashSet<string> includedTrends = null,
+            bool showDetails = false, bool showWeights = false, bool showMedications = false)
         {
             this.profile = profile;
             pages.Add(new List<DrawBlock>());
@@ -56,10 +57,44 @@ namespace HealthCv
                         add(21, delegate(Graphics g, float top) { DrawText(g, line, false, top, 21); });
                     add(12, delegate { });
                 };
+                Action<string, string, string[], double[]> chart = delegate(string item, string unit, string[] dates, double[] values) {
+                    add(195, delegate(Graphics g, float top) {
+                        using (var font = RegularFont())
+                        using (var bold = HeadingFont())
+                        using (var brush = new SolidBrush(DesktopApp.Ink))
+                        using (var pen = new Pen(Color.FromArgb(197, 213, 218)))
+                            DrawTrend(g, item, unit, dates, values, top, bold, font, brush, pen);
+                    });
+                };
+                if (showDetails)
+                {
+                    var fields = profile.Details.DisplayFields(DateTime.Today.Year).ToArray();
+                    if (fields.Length > 0)
+                    {
+                        section("基本資料", 21);
+                        foreach (var field in fields) paragraph(field.Key + "　" + field.Value);
+                    }
+                }
                 if (showSummary)
                 {
                     section("健康摘要", 21);
                     paragraph(String.IsNullOrWhiteSpace(profile.Summary) ? "尚未填寫" : profile.Summary);
+                }
+                if (showMedications)
+                {
+                    string today = DesktopApp.TodayText();
+                    var medications = profile.Medications.Where(entry => entry.IsCurrent(today))
+                        .OrderByDescending(entry => entry.StartDate).ToArray();
+                    section("目前用藥", 21);
+                    if (medications.Length == 0) paragraph("目前沒有用藥紀錄");
+                    foreach (var entry in medications)
+                    {
+                        paragraph(String.Join("\n", new[] {
+                            entry.Name + "　" + entry.StartDate + " ～ " + (String.IsNullOrEmpty(entry.EndDate) ? "持續中" : entry.EndDate),
+                            NamedValue("劑量", entry.Dose), NamedValue("頻率", entry.Frequency), NamedValue("用途", entry.Purpose),
+                            NamedValue("醫師", entry.Physician), NamedValue("備註", entry.Notes)
+                        }.Where(text => text != null)));
+                    }
                 }
                 if (showAlerts)
                 {
@@ -91,6 +126,28 @@ namespace HealthCv
                         }
                     }
                 }
+                if (showWeights)
+                {
+                    var weights = profile.Weights.OrderBy(entry => entry.Date).ToArray();
+                    var height = profile.Details.HeightCm;
+                    section(height.HasValue ? "體重／BMI" : "體重", weights.Length > 1 ? 228 : 21);
+                    if (weights.Length == 0) paragraph("尚無體重紀錄");
+                    if (weights.Length == 1)
+                    {
+                        var entry = weights[0];
+                        double? bmi = entry.Bmi(height);
+                        paragraph(entry.Date + "　" + entry.Kg + " kg" +
+                            (bmi.HasValue ? "　BMI " + bmi.Value.ToString("0.0") + "（依目前身高 " + height + " cm 計算）" : ""));
+                    }
+                    if (weights.Length > 1)
+                    {
+                        if (height.HasValue) paragraph("BMI 依目前身高 " + height + " cm 計算。");
+                        string[] dates = weights.Select(entry => entry.Date).ToArray();
+                        chart("體重", "kg", dates, weights.Select(entry => (double)entry.Kg).ToArray());
+                        if (height.HasValue)
+                            chart("BMI", "kg/m²", dates, weights.Select(entry => entry.Bmi(height).Value).ToArray());
+                    }
+                }
                 if (showTrends)
                 {
                     var trends = TrendGroups(profile).Where(g => includedTrends == null || includedTrends.Contains(g.Key)).ToArray();
@@ -104,20 +161,21 @@ namespace HealthCv
                     foreach (var group in trends)
                     {
                         var records = group.OrderBy(r => r.Date).ToArray();
-                        add(195, delegate(Graphics g, float top) {
-                            using (var font = RegularFont())
-                            using (var bold = HeadingFont())
-                            using (var brush = new SolidBrush(DesktopApp.Ink))
-                            using (var pen = new Pen(Color.FromArgb(197, 213, 218)))
-                                DrawTrend(g, records, top, bold, font, brush, pen);
-                        });
+                        chart(records[0].Item, records[0].Unit, records.Select(r => r.Date).ToArray(),
+                            records.Select(r => (double)r.NumericValue().Value).ToArray());
                     }
                 }
-                if (!showSummary && !showAlerts && !showTrends) paragraph("請選擇要列印的內容");
+                if (!showSummary && !showAlerts && !showTrends && !showDetails && !showWeights && !showMedications)
+                    paragraph("請選擇要列印的內容");
             }
         }
 
         internal int Pages { get { return pages.Count; } }
+
+        private static string NamedValue(string label, string value)
+        {
+            return String.IsNullOrWhiteSpace(value) ? null : label + "　" + value;
+        }
 
         internal static IEnumerable<Record> AlertRecords(Profile profile)
         {
@@ -212,20 +270,20 @@ namespace HealthCv
             }
         }
 
-        private static void DrawTrend(Graphics g, Record[] records, float top, Font heading, Font regular, Brush ink, Pen grid)
+        private static void DrawTrend(Graphics g, string item, string unit, string[] dateLabels, double[] values,
+            float top, Font heading, Font regular, Brush ink, Pen grid)
         {
-            var dates = records.Select(r => DateTime.ParseExact(r.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToArray();
-            var values = records.Select(r => r.NumericValue().Value).ToArray();
-            double min = (double)values.Min(), max = (double)values.Max();
+            var dates = dateLabels.Select(date => DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToArray();
+            double min = values.Min(), max = values.Max();
             double padding = max == min ? Math.Max(Math.Abs(max) * .1, 0.01) : (max - min) * .12;
             min -= padding;
             max += padding;
             float left = 83, right = 694, y = top + 45, height = 84;
             double days = (dates.Last() - dates.First()).TotalDays;
             var points = values.Select((value, i) => new PointF(
-                left + (float)((dates[i] - dates[0]).TotalDays / days) * (right - left),
-                y + (float)((max - (double)value) / (max - min)) * height)).ToArray();
-            Write(g, records[0].Item + "　" + records[0].Unit, heading, ink, 0, top, 740, 26);
+                days == 0 ? (left + right) / 2 : left + (float)((dates[i] - dates[0]).TotalDays / days) * (right - left),
+                y + (float)((max - value) / (max - min)) * height)).ToArray();
+            Write(g, item + "　" + unit, heading, ink, 0, top, 740, 26);
             for (int i = 0; i < 3; i++)
             {
                 float yy = y + height * i / 2;
@@ -240,8 +298,12 @@ namespace HealthCv
                 g.DrawLines(line, points);
                 foreach (var point in points) g.FillEllipse(dot, point.X - 3, point.Y - 3, 6, 6);
             }
-            Write(g, records[0].Date, regular, ink, left, y + height + 11, 120, 22);
-            Write(g, records[records.Length - 1].Date, regular, ink, right - 85, y + height + 11, 120, 22);
+            if (days == 0) Write(g, dateLabels[0], regular, ink, (left + right) / 2 - 40, y + height + 11, 120, 22);
+            else
+            {
+                Write(g, dateLabels[0], regular, ink, left, y + height + 11, 120, 22);
+                Write(g, dateLabels[dateLabels.Length - 1], regular, ink, right - 85, y + height + 11, 120, 22);
+            }
         }
 
         private static void Write(Graphics g, string text, Font font, Brush ink, float x, float y, float w, float h)

@@ -30,6 +30,41 @@ namespace HealthCv
             new[] { "狀態", "status" },
             new[] { "類別", "category" }
         };
+        private static readonly string[][] wordHeadings = {
+            new[] { "檢查時間", "檢驗時間", "採檢日期", "採檢時間", "採樣日期", "Exam Date", "Examination Date", "Study Date", "Test Date", "Collection Date" },
+            new[] { "檢測項目", "檢查名稱", "檢驗名稱", "Test", "Test Name", "Exam", "Examination", "Procedure" },
+            new[] { "檢測結果", "檢驗值", "所見", "影像所見", "檢查所見", "結論", "判讀", "醫師判讀", "Findings", "Impression", "Conclusion", "Value" },
+            new[] { "Units" },
+            new[] { "參考值", "正常值", "Reference Range", "Normal Range" },
+            new[] { "異常標記", "Flag" },
+            new[] { "檢查類別", "檢驗類別" }
+        };
+        private static readonly Regex wordDate = new Regex(
+            @"^(?<date>(?:民國\s*[0-9]{1,3}|[0-9]{4})\s*(?:年|[./-])\s*[0-9]{1,2}\s*(?:月|[./-])\s*[0-9]{1,2}(?:\s*日)?)(?![0-9])");
+        private static readonly Regex examName = new Regex(
+            @"超音波|超聲波|磁振|磁共振|斷層|內視鏡|胃鏡|腸鏡|心電圖|肺功能|X[ -]?光|\b(?:CT|MRI|PET|X[ -]?ray|ultrasound|ECG|EKG)\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex wordClock = new Regex(@"^(?:T|\s+)[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?(?=\s|$)");
+        private static readonly Regex fieldLine = new Regex(@"^(?<name>[^:：\t]+)[:：\t](?<value>.*)$");
+        private const string OtherWordLabels =
+            "姓名|病歷號碼?|出生日期|報告日期|報告時間|列印日期|列印時間|發報日期|簽發日期|病史|主訴|臨床診斷|用藥紀錄|備註|" +
+            "Patient Name|Date of Birth|DOB|Report Date|Print Date|History|Clinical History";
+        private static readonly Regex inlineWordField = new Regex(
+            @"(?:^|[\t\u3000 ])(?:" + String.Join("|", headings.SelectMany(labels => labels)
+                .Concat(wordHeadings.SelectMany(labels => labels)).Select(Regex.Escape)) + "|" + OtherWordLabels + @")[ \t]*[:：]",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex otherSection = new Regex(
+            @"^(?:" + OtherWordLabels + @")\s*(?:[:：\t]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex imagingReportTitle = new Regex(
+            @"^(?<item>[^:：。！？]{1,140}?)\s*(?:[-－–—]\s*)?(?:影像或病理|影像(?:學)?|病理)(?:檢查)?報告(?:內容)?[：:]?$");
+        private static readonly Regex reportContentHeading = new Regex(
+            @"^(?:【\s*報告內容\s*】|報告內容(?=\s*[:：]|$))\s*[:：]?\s*");
+        private static readonly Regex imagingSectionHeading = new Regex(
+            @"^(?:【|\[)\s*(?:LIVER|(?:INTRAHEPATIC|COMMON) BILE DUCT|GALL\s?BLADDER|PORTAL VEIN|PANCREAS|SPLEEN|KIDNEYS?|FINDINGS|IMPRESSION|DIAGNOSIS|CONCLUSION|肝臟?|肝內膽管|總膽管|膽囊|門靜脈|胰臟?|脾臟?|腎臟?|所見|結論|診斷)\s*(?:】|\])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex reportSignature = new Regex(
+            @"^(?:判讀醫師|報告醫師|放射科醫師|簽署醫師)\s*[:：]|^[\p{IsCJKUnifiedIdeographs}]{2,6}\s*[-－–—]\s*[\p{IsCJKUnifiedIdeographs}]{0,10}醫字第\s*[0-9]+\s*號\s*$");
+        private static readonly Regex bareRocDate = new Regex(@"^[0-9]{1,3}\s*年");
 
         public Report Source { get; private set; }
         public string Text { get; private set; }
@@ -68,7 +103,9 @@ namespace HealthCv
             };
             if (extension == ".docx")
             {
-                report.Text = ReadWord(bytes, table => report.AddTable(table));
+                var wordDraft = new WordDraft(report);
+                report.Text = ReadWord(bytes, wordDraft);
+                wordDraft.Flush();
                 return report;
             }
 
@@ -159,18 +196,22 @@ namespace HealthCv
                 {
                     var values = source.Current;
                     if (values.All(String.IsNullOrWhiteSpace)) continue;
-                    if (Records.Count == MaxRecords)
-                        throw new InvalidDataException("每份報告最多 1,000 筆紀錄，請拆成較小的檔案。");
-                    string status = Cell(values, indexes[5]);
-                    Records.Add(new Record {
-                        Date = NormalizeDate(Cell(values, indexes[0])),
-                        Item = Cell(values, indexes[1]), Result = Cell(values, indexes[2]),
-                        Unit = Cell(values, indexes[3]), Range = Cell(values, indexes[4]),
-                        Status = status.Length == 0 ? "待確認" : status, Source = Source.Hash, Category = Cell(values, indexes[6])
-                    });
+                    var fields = indexes.Select(index => Cell(values, index)).ToArray();
+                    fields[0] = NormalizeDate(fields[0]);
+                    AddRecord(fields);
                 }
                 return true;
             }
+        }
+
+        private void AddRecord(string[] fields)
+        {
+            if (Records.Count == MaxRecords)
+                throw new InvalidDataException("每份報告最多 1,000 筆紀錄，請拆成較小的檔案。");
+            Records.Add(new Record {
+                Date = fields[0], Item = fields[1], Result = fields[2], Unit = fields[3], Range = fields[4],
+                Status = String.IsNullOrEmpty(fields[5]) ? "待確認" : fields[5], Source = Source.Hash, Category = fields[6]
+            });
         }
 
         private static IEnumerable<string[]> ReadCsvRows(TextFieldParser parser)
@@ -218,7 +259,7 @@ namespace HealthCv
             return cells.Skip(start).Take(end - start).Select(cell => cell.Replace(@"\|", "|")).ToArray();
         }
 
-        private static string ReadWord(byte[] bytes, Action<IEnumerable<string[]>> addTable)
+        private static string ReadWord(byte[] bytes, WordDraft draft)
         {
             try
             {
@@ -250,19 +291,25 @@ namespace HealthCv
                                 .Any(node => node.Name == ns + "tbl" || node.Name == ns + "p")) continue;
                             if (block.Name == ns + "p")
                             {
-                                preview.AppendLine(WordParagraph(block, ns));
+                                string paragraph = WordParagraph(block, ns);
+                                preview.AppendLine(paragraph);
+                                if (draft != null) draft.AddParagraph(paragraph);
                                 continue;
                             }
 
-                            var rows = block.Elements(ns + "tr").Select(row => row.Elements(ns + "tc")
-                                .Select(cell => String.Join("\n", cell.Descendants(ns + "p").Select(p => WordParagraph(p, ns))))
-                                .ToArray()).ToList();
+                            var tableRows = block.Elements(ns + "tr").ToList();
+                            var rows = tableRows.Select(row => row.Elements(ns + "tc").Select(cell =>
+                                String.Join("\n", cell.Descendants(ns + "p").Select(p => WordParagraph(p, ns)))).ToArray()).ToList();
                             foreach (var row in rows)
                                 preview.AppendLine(String.Join("\t", row));
-                            if (addTable != null && !block.Descendants(ns + "tbl").Any() &&
-                                !block.Descendants().Any(n => n.Name == ns + "gridSpan" || n.Name == ns + "vMerge" ||
-                                    n.Name == ns + "hMerge" || n.Name == ns + "gridBefore"))
-                                addTable(rows);
+                            if (draft != null)
+                            {
+                                var aligned = tableRows.Select(row => !row.Descendants().Any(n =>
+                                    n.Name == ns + "gridSpan" || n.Name == ns + "vMerge" || n.Name == ns + "hMerge" ||
+                                    n.Name == ns + "gridBefore" || n.Name == ns + "tbl")).ToArray();
+                                if (block.Descendants(ns + "tbl").Any()) draft.Flush();
+                                else draft.AddTable(rows, aligned);
+                            }
                         }
                         string text = preview.ToString().Trim();
                         return text.Length > 0 ? text : "此文件沒有可預覽的內文文字。請另存原始檔後對照填寫。";
@@ -285,6 +332,275 @@ namespace HealthCv
                 else if (node.Name == ns + "br" || node.Name == ns + "cr") text.Append('\n');
             }
             return text.ToString();
+        }
+
+        private static int WordField(string label)
+        {
+            label = label.Trim().TrimEnd(':', '：').TrimEnd();
+            for (int field = 0; field < headings.Length; field++)
+                if (headings[field].Contains(label, StringComparer.OrdinalIgnoreCase) ||
+                    wordHeadings[field].Contains(label, StringComparer.OrdinalIgnoreCase))
+                    return field;
+            return -1;
+        }
+
+        private static string ReadWordDate(string value, out string remainder)
+        {
+            Match match = wordDate.Match(value);
+            remainder = value;
+            if (!match.Success) return "";
+            string date = match.Groups["date"].Value;
+            var parts = Regex.Matches(date, "[0-9]+");
+            int year = Int32.Parse(parts[0].Value, CultureInfo.InvariantCulture);
+            if (date.StartsWith("民國", StringComparison.Ordinal))
+            {
+                if (year == 0) return "";
+                year += 1911;
+            }
+            date = year.ToString("0000", CultureInfo.InvariantCulture) + "-" + parts[1].Value + "-" + parts[2].Value;
+            date = NormalizeDate(date);
+            if (!HasValidDate(date)) return "";
+            remainder = wordClock.Replace(value.Substring(match.Length), "", 1).Trim();
+            return date;
+        }
+
+        private static string NormalizeWordDate(string value)
+        {
+            string remainder;
+            string date = ReadWordDate(value, out remainder);
+            return remainder.Length == 0 ? date : value;
+        }
+
+        internal static string NormalizeExtractedDate(string value)
+        {
+            string date = NormalizeWordDate(bareRocDate.IsMatch(value) ? "民國 " + value : value);
+            return HasValidDate(date) ? date : "";
+        }
+
+        private static IEnumerable<string> WordLines(string paragraph)
+        {
+            foreach (string rawLine in paragraph.Split('\n'))
+            {
+                string line = rawLine.Trim();
+                var field = inlineWordField.Match(line);
+                if (!field.Success || field.Index != 0)
+                {
+                    yield return line;
+                    continue;
+                }
+                while (field.Success)
+                {
+                    var next = field.NextMatch();
+                    int end = next.Success ? next.Index : line.Length;
+                    yield return line.Substring(field.Index, end - field.Index).Trim();
+                    field = next;
+                }
+            }
+        }
+
+        private sealed class WordDraft
+        {
+            private readonly ReportImport report;
+            private readonly string[] fields = new string[headings.Length];
+            private readonly List<string> findings = new List<string>();
+            private int readingField = -1;
+            private string reportItem;
+            private string reportDate;
+            private bool readingReportDate;
+            private bool readingReportContent;
+
+            internal WordDraft(ReportImport report)
+            {
+                this.report = report;
+            }
+
+            internal void AddParagraph(string paragraph)
+            {
+                foreach (string line in WordLines(paragraph))
+                {
+                    if (line.Length == 0) continue;
+                    if (TryImagingReportLine(line)) continue;
+                    var match = fieldLine.Match(line);
+                    string label = match.Success ? match.Groups["name"].Value : line;
+                    int field = WordField(label);
+                    if (field >= 0)
+                    {
+                        SetField(field, match.Success ? match.Groups["value"].Value.Trim() : "", label);
+                    }
+                    else if (otherSection.IsMatch(line))
+                    {
+                        if (HasExam()) Flush();
+                        readingField = -1;
+                    }
+                    else if (TryExamHeading(line)) continue;
+                    else if (readingField == 2)
+                    {
+                        findings.Add(line);
+                    }
+                    else if (readingField >= 0)
+                    {
+                        fields[readingField] = readingField == 0 ? NormalizeWordDate(line) : line;
+                        readingField = -1;
+                    }
+                }
+            }
+
+            private static string ReadImagingReportItem(string line)
+            {
+                var title = imagingReportTitle.Match(line);
+                string item = title.Groups["item"].Value.Trim();
+                if (item == "腹超" || item == "腹部超音波檢查") return "腹部超音波";
+                return examName.IsMatch(item) ? item : "";
+            }
+
+            private bool TryImagingReportLine(string line)
+            {
+                string item = ReadImagingReportItem(line);
+                if (item.Length > 0)
+                {
+                    Flush();
+                    reportItem = item;
+                    readingReportDate = true;
+                    return true;
+                }
+                if (reportItem == null) return false;
+                if (readingReportContent)
+                {
+                    if (reportSignature.IsMatch(line)) Flush();
+                    else findings.Add(line);
+                    return true;
+                }
+                var heading = reportContentHeading.Match(line);
+                if (heading.Success || imagingSectionHeading.IsMatch(line))
+                {
+                    if (String.IsNullOrEmpty(fields[0])) fields[0] = reportDate;
+                    if (String.IsNullOrEmpty(fields[1])) fields[1] = reportItem;
+                    string result = heading.Success ? line.Substring(heading.Length).Trim() : line;
+                    if (result.Length > 0) findings.Add(result);
+                    readingReportContent = true;
+                    return true;
+                }
+
+                // Only a standalone date directly under the recognized report title is a candidate.
+                if (readingReportDate)
+                {
+                    string date = NormalizeWordDate(bareRocDate.IsMatch(line) ? "民國 " + line : line);
+                    if (HasValidDate(date))
+                    {
+                        if (reportDate == null) reportDate = date;
+                        else if (reportDate != date) reportDate = "";
+                        return true;
+                    }
+                    readingReportDate = false;
+                }
+                return false;
+            }
+
+            private bool TryExamHeading(string line)
+            {
+                string rest;
+                string date = ReadWordDate(line, out rest);
+                bool dateOnHeading = date.Length > 0;
+                if (!dateOnHeading && (HasExam() || !HasValidDate(fields[0]))) return false;
+                rest = rest.TrimStart(':', '：', '、', '|', ' ', '\t');
+                int delimiter = rest.IndexOfAny(new[] { ':', '：' });
+                string item = delimiter >= 0 ? rest.Substring(0, delimiter).Trim() : rest;
+                if (item.Length > 140 || item.IndexOfAny(new[] { '。', '！', '？', '；' }) >= 0 || !examName.IsMatch(item))
+                    return false;
+                if (dateOnHeading)
+                {
+                    Flush();
+                    fields[0] = date;
+                }
+                fields[1] = Regex.Replace(item, @"\s+was performed\.?$", "", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                if (delimiter >= 0)
+                {
+                    string result = rest.Substring(delimiter + 1).Trim();
+                    if (result.Length > 0) findings.Add(result);
+                }
+                readingField = 2;
+                return true;
+            }
+
+            private void SetField(int field, string value, string label)
+            {
+                if ((field == 0 && HasExam() && (!String.IsNullOrEmpty(fields[0]) || findings.Count > 0)) ||
+                    (field == 1 && !String.IsNullOrEmpty(fields[1]))) Flush();
+                if (field == 2)
+                {
+                    if (findings.Count > 0) findings.Add(label.Trim() + "：" + value);
+                    else if (value.Length > 0) findings.Add(value);
+                }
+                else fields[field] = field == 0 ? NormalizeWordDate(value) : value;
+                readingField = field == 2 || value.Length == 0 ? field : -1;
+            }
+
+            private bool HasExam()
+            {
+                return !String.IsNullOrEmpty(fields[1]) || findings.Count > 0;
+            }
+
+            internal void Flush()
+            {
+                if (!String.IsNullOrEmpty(fields[1]) || (findings.Count > 0 && !String.IsNullOrEmpty(fields[0])))
+                {
+                    fields[2] = String.Join("\n", findings);
+                    report.AddRecord(fields.Select(value => value ?? "").ToArray());
+                }
+                Array.Clear(fields, 0, fields.Length);
+                findings.Clear();
+                readingField = -1;
+                reportItem = null;
+                reportDate = null;
+                readingReportDate = false;
+                readingReportContent = false;
+            }
+
+            internal void AddTable(List<string[]> rows, bool[] aligned)
+            {
+                int[] columns = null;
+                string sharedDate = "";
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    var rowFields = row.Select(WordField).ToArray();
+                    if (columns == null && row.Length >= 2 && row.Length % 2 == 0 &&
+                        Enumerable.Range(0, row.Length / 2).All(pair => rowFields[pair * 2] >= 0) &&
+                        Enumerable.Range(0, row.Length / 2).Any(pair => rowFields[pair * 2 + 1] < 0))
+                    {
+                        for (int col = 0; col < row.Length; col += 2)
+                            SetField(rowFields[col], row[col + 1].Trim(), row[col]);
+                    }
+                    else if (aligned[i] && rowFields.Contains(1) && rowFields.Contains(2))
+                    {
+                        if (columns == null)
+                        {
+                            if (!HasExam() && HasValidDate(fields[0])) sharedDate = fields[0];
+                            Flush();
+                        }
+                        columns = Enumerable.Range(0, fields.Length).Select(field => Array.IndexOf(rowFields, field)).ToArray();
+                    }
+                    else if (columns == null)
+                    {
+                        if (row.Length == 1) AddParagraph(row[0]);
+                        else if (reportItem != null || row.Any(cell => ReadImagingReportItem(cell.Trim()).Length > 0))
+                            foreach (string cell in row) AddParagraph(cell);
+                    }
+                    else if (aligned[i])
+                    {
+                        var values = columns.Select(index => Cell(row, index)).ToArray();
+                        if (values[1].Length == 0 && values[2].Length == 0) continue;
+                        values[0] = columns[0] < 0 ? sharedDate : NormalizeWordDate(values[0]);
+                        report.AddRecord(values);
+                    }
+                    else if (row.Any(value => !String.IsNullOrWhiteSpace(value)))
+                    {
+                        // A section break inside a table may introduce a different collection date.
+                        sharedDate = "";
+                    }
+                }
+                if (reportItem == null) Flush();
+            }
         }
 
         private static string Cell(string[] row, int index)

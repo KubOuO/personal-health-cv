@@ -2,7 +2,8 @@
     [switch]$Test,
     [switch]$Release,
     [string]$WebView2Sdk,
-    [string]$TestPdf
+    [string]$TestPdf,
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,6 +32,7 @@ foreach ($file in ($sdkDlls + $loader)) {
 
 $output = Join-Path $PSScriptRoot 'build'
 if ($Release) { $output = Join-Path $output 'release' }
+if ($OutputDirectory) { $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory) }
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 foreach ($file in ($sdkDlls + $loader)) { Copy-Item -LiteralPath $file -Destination $output -Force }
 $exe = Join-Path $output 'PersonalHealthCV.exe'
@@ -39,10 +41,10 @@ $appConfig = Join-Path $PSScriptRoot 'app.config'
 $references = @(
     'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.Security.dll',
     'System.Web.Extensions.dll', 'Microsoft.VisualBasic.dll', 'System.IO.Compression.dll',
-    'System.Xml.dll', 'System.Xml.Linq.dll'
+    'System.Xml.dll', 'System.Xml.Linq.dll', 'System.Configuration.dll', 'System.Net.Http.dll'
 ) | ForEach-Object { '/reference:' + (Join-Path $framework $_) }
 $references = @($references) + @($sdkDlls | ForEach-Object { '/reference:' + $_ })
-$sources = @('HealthData.cs', 'ReportImport.cs', 'DesktopApp.cs', 'DashboardView.cs', 'MedicalCv.cs') |
+$sources = @('HealthData.cs', 'ReportImport.cs', 'DesktopApp.cs', 'FamilyProfileEditor.cs', 'DashboardView.cs', 'MedicalCv.cs', 'LocalAi.cs', 'LocalAiDialogs.cs') |
     ForEach-Object { Join-Path $PSScriptRoot $_ }
 
 $styles = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'dashboard.css'))

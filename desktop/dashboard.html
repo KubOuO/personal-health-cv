@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+  <title>個人健康 CV</title>
+  <style>
+/* DASHBOARD_STYLES */
+    [hidden] { display:none!important; }
+    body { padding:0; font: 15px/1.5 "Segoe UI","Microsoft JhengHei UI",sans-serif; }
+    .app { max-width:none; min-height:100vh; margin:0; border-radius:0; grid-template-columns:220px minmax(0,1fr); overflow:visible; }
+    .sidebar > div, .sidebar nav { flex-shrink:0; }
+    .sidebar { position:sticky; top:0; height:100vh; }
+    .topbar { gap:12px; height:auto; min-height:76px; padding-block:12px; flex-wrap:wrap; }
+    .top-actions { flex-wrap:wrap; }
+    .top-actions button { min-height:42px; white-space:nowrap; }
+    .top-actions .primary { box-shadow:none; background:var(--tide-primary); }
+    .profile-name { overflow-wrap:anywhere; font-weight:650; }
+    .dashboard-page .hero { align-items:center; }
+    .dashboard-section[id] { scroll-margin-top:124px; }
+    .hero h1 { overflow-wrap:anywhere; }
+    .dashboard-card { min-height:0; }
+    .dashboard-card .tide-stat-top p { margin:0; }
+    .dashboard-card-icon { width:36px; height:36px; }
+    .dashboard-lower { margin-bottom:20px; }
+    .dashboard-lower > .dashboard-section { min-width:0; }
+    .dashboard-archive { overscroll-behavior:contain; }
+    .dashboard-archive thead th { position:sticky; top:0; z-index:1; }
+    .dashboard-table td, .dashboard-table th { font-size:14px; }
+    .dashboard-table td { overflow-wrap:anywhere; }
+    .dashboard-table th:last-child, .dashboard-table td:last-child { text-align:center; vertical-align:middle; }
+    .dashboard-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+    .dashboard-metric { width:100%; color:inherit; text-align:left; display:block; }
+    .dashboard-metric svg { height:auto; width:100%; display:block; }
+    .dashboard-metric strong { font-size:15px; }
+    .dashboard-metric .dash-point.dash-in, .metric-dialog .dash-point.dash-in { fill:#23805a; }
+    .dashboard-metric .dash-point.dash-out, .metric-dialog .dash-point.dash-out { fill:#bc394c; }
+    .dash-point.dash-unknown { fill:#627580; }
+    .dash-range { fill:#bfe9d9; fill-opacity:.52; }
+    .dash-range-line { stroke:#50a885; stroke-dasharray:4 3; }
+    .dash-line { stroke:var(--tide-primary); stroke-width:2; fill:none; }
+    .dash-grid { stroke:#e2e8eb; }
+    .dash-axis { fill:var(--tide-ink2); font-size:12px; }
+    .dash-point:focus { stroke:#122a33; stroke-width:2; outline:none; }
+    .chart-tip { position:absolute; top:16px; right:10px; margin:0; background:#15343f; color:white; padding:8px 12px; border-radius:8px; white-space:pre-line; pointer-events:none; }
+    .metric-dialog { width:min(1120px,calc(100% - 34px)); max-height:calc(100% - 36px); padding:0; border:0; border-radius:16px; color:var(--tide-ink); }
+    .metric-dialog::backdrop { background:rgba(16,35,43,.42); backdrop-filter:blur(4px); }
+    .metric-dialog .dashboard-archive { max-height:380px; }
+    .metric-dialog .metric-modal-chart svg { min-height:190px; }
+    .message { flex-basis:100%; margin:0; overflow-wrap:anywhere; font-weight:600; color:var(--tide-primary700); }
+    .blank { padding:22px; color:var(--tide-ink2); }
+    .empty-dashboard { padding:30px; }
+    .empty-dashboard h2 { margin:0 0 18px; }
+    .empty-dashboard button { margin:0 8px 8px 0; }
+    .launch-message { max-width:680px; margin:48px auto; padding:28px; }
+    .launch-message h1 { margin:0 0 12px; font-size:25px; }
+    .profile-picker { min-height:100vh; background:var(--tide-main); }
+    .picker-bar { background:white; border-bottom:1px solid var(--tide-line); }
+    .picker-bar .brand { max-width:1060px; margin:auto; padding:13px clamp(22px,5vw,48px); justify-content:flex-start; }
+    .picker-bar .brand-mark { width:34px; height:34px; }
+    .picker-content { max-width:1060px; margin:auto; padding:clamp(32px,7vh,74px) clamp(22px,5vw,48px) 48px; }
+    .picker-content h1 { margin:0 0 24px; font-size:clamp(28px,4vw,38px); line-height:1.2; letter-spacing:-.025em; }
+    .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:16px; margin-bottom:20px; }
+    .profile-card { display:grid; grid-template-columns:44px minmax(0,1fr) 18px; align-items:center; gap:14px; min-height:96px; padding:18px; text-align:left; border:1px solid #aabcc5; border-radius:14px; background:white; color:var(--tide-ink); font-size:19px; font-weight:650; }
+    .profile-card:hover { background:#f4fafb; border-color:var(--tide-primary); }
+    .profile-card:active { background:var(--tide-soft); }
+    .profile-card span:nth-child(2) { overflow-wrap:anywhere; }
+    .profile-avatar { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:var(--tide-soft); color:var(--tide-primary700); }
+    .profile-avatar svg, .profile-arrow { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .profile-arrow { width:18px; color:var(--tide-primary); }
+    .picker-content button:not(.profile-card) { min-height:48px; font-size:16px; }
+    .picker-content .primary { background:var(--tide-primary); box-shadow:none; }
+    .picker-content .secondary { border-color:#aabcc5; }
+    .picker-content .secondary:hover { background:#eef6f8; }
+    .picker-content button:focus-visible, .picker-content input:focus-visible { outline:3px solid var(--tide-primary); outline-offset:3px; }
+    .profile-form { display:grid; gap:12px; max-width:520px; margin:0; padding:clamp(20px,4vw,32px); background:white; border:1px solid var(--tide-line2); border-radius:15px; }
+    .profile-form h2 { margin:0 0 6px; font-size:23px; }
+    .profile-form label { font-size:16px; font-weight:650; }
+    .profile-form input { min-height:50px; width:100%; padding:10px 12px; border:1px solid #879eaa; border-radius:8px; color:var(--tide-ink); font:inherit; font-size:18px; }
+    .profile-form input[aria-invalid=true] { border-color:#a62c37; }
+    .profile-form .profile-error { margin:0; color:#9a2631; font-size:15px; }
+    .profile-form-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; }
+    .picker-demo { margin-top:24px; }
+    .picker-demo button { border:0; background:transparent; color:var(--tide-primary); font-weight:650; padding:0 4px; text-decoration:underline; text-underline-offset:4px; }
+    @media(max-height:440px) {
+      .picker-bar .brand { padding-block:8px; }
+      .picker-content { padding-block:18px 24px; }
+      .picker-content h1 { margin-bottom:14px; }
+      .profile-form { padding:14px 18px; gap:8px; }
+      .profile-card { min-height:70px; padding:12px; }
+      .profile-grid { gap:10px; margin-bottom:12px; }
+      .picker-demo { margin-top:8px; }
+    }
+    #profileSummary { margin:0 0 18px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .tide-chart-area #activityChart { max-width:100%; overflow:visible; padding:8px 0 16px; grid-template-columns:18px minmax(0,1fr); }
+    .activity-plot { overflow-x:auto; overflow-y:hidden; min-width:0; padding:0 2px 28px; }
+    .dashboard-timeline .event-note { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .archive-category { white-space:nowrap; }
+    .tide-wallet-grid .tide-wallet strong { font-size:15px; }
+    .archive-status.unknown { color:#45545e; background:#eef2f4; }
+    @media(max-width:1050px) { .app { grid-template-columns:176px minmax(0,1fr); } .content { padding-inline:20px; } }
+    @media(max-width:760px) { .app { grid-template-columns:minmax(0,1fr); } .sidebar { display:none; } .topbar { padding-inline:16px; } .dashboard-cards { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); } .metric-modal-layout { grid-template-columns:1fr; } }
+    @media(max-width:440px) { .dashboard-metrics { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <section class="dashboard-section launch-message" id="launchMessage" role="status">
+    <h1>個人健康 CV</h1>
+    <p id="launchStatus">請開啟 PersonalHealthCV.exe 使用個人健康 CV。</p>
+  </section>
+  <div class="profile-picker" id="profilePicker" hidden>
+    <header class="picker-bar"><div class="brand"><div class="brand-mark" aria-hidden="true">+</div><div><strong>個人健康 CV</strong></div></div></header>
+    <main class="picker-content">
+      <h1 id="pickerHeading" tabindex="-1">選擇健康檔案</h1>
+      <div class="profile-grid" id="profileGrid"></div>
+      <button type="button" class="secondary" id="newProfile" aria-controls="profileForm" aria-expanded="false">＋ 新增檔案</button>
+      <form class="profile-form" id="profileForm" hidden>
+        <h2 id="newProfileHeading">建立健康檔案</h2>
+        <label for="newProfileName">姓名或代稱</label>
+        <input type="text" id="newProfileName" maxlength="80" autocomplete="off" required aria-describedby="newProfileError">
+        <p class="profile-error" id="newProfileError" role="alert" hidden></p>
+        <div class="profile-form-actions">
+          <button class="primary" type="submit">建立健康檔案</button>
+          <button class="secondary" type="button" id="cancelProfile">取消</button>
+        </div>
+      </form>
+      <!-- TRIAL_DEMO -->
+    </main>
+  </div>
+  <div class="app" id="dashboardApp" hidden>
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">+</div><div><strong>Health CV</strong></div></div>
+      <nav class="nav" aria-label="主要導覽"><button class="active" id="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></button></nav>
+      <nav class="tide-side-links" aria-label="Dashboard 區塊" id="sectionLinks" hidden>
+        <a href="#activity">檢查活動</a><a href="#exam-timeline">檢查時間軸</a><a href="#trends">歷次趨勢</a><a href="#archive">健康紀錄索引</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="profile-name" id="profileName" tabindex="-1"></div>
+        <div class="top-actions">
+          <button class="primary" data-command="import">匯入報告</button>
+          <button class="icon-btn" data-command="add">手動新增</button>
+          <button class="icon-btn" data-command="print">列印醫療 CV</button>
+          <button class="icon-btn" data-command="profiles">切換健康檔案</button>
+        </div>
+        <p class="message" id="notice" role="status" hidden></p>
+      </header>
+      <div class="content dashboard-page">
+        <div class="hero"><h1>Health Dashboard</h1><button class="secondary" id="summaryButton" data-command="summary">編輯健康摘要</button></div>
+        <p id="profileSummary" hidden></p>
+        <section class="dashboard-section empty-dashboard" id="blank" hidden>
+          <h2>尚無檢查紀錄</h2><button class="primary" data-command="import">匯入第一份報告</button><button class="secondary" data-command="add">手動輸入</button>
+        </section>
+        <div id="healthData" hidden>
+          <div class="dashboard-cards">
+            <article class="dashboard-card"><div class="tide-stat-top"><h2>檢查紀錄</h2><strong id="recordCount"></strong></div><span class="dashboard-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 12h6M9 16h6"/></svg></span><a class="tide-stat-link" href="#archive">查看紀錄 <span aria-hidden="true">→</span></a></article>
+            <article class="dashboard-card"><div class="tide-stat-top"><h2>異常與追蹤</h2><strong id="attentionCount"></strong></div><span class="dashboard-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5m0 3v.5"/></svg></span><a class="tide-stat-link" href="#attention">查看異常與追蹤 <span aria-hidden="true">→</span></a></article>
+            <article class="dashboard-card"><div class="tide-stat-top"><h2>涵蓋期間</h2><strong id="period"></strong></div><span class="dashboard-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg></span><a class="tide-stat-link" href="#trends">查看歷次趨勢 <span aria-hidden="true">→</span></a></article>
+          </div>
+          <div class="tide-split">
+            <section class="dashboard-section tide-wallets"><h2>核心健康指標</h2><div class="tide-wallet-grid" id="core"></div></section>
+            <section class="dashboard-section tide-chart-area"><h2>每月檢查活動</h2><div id="activityChart"></div></section>
+          </div>
+          <section class="dashboard-section" id="activity">
+            <div class="dashboard-section-head"><h2>檢查活動</h2></div>
+            <div class="dashboard-archive" tabindex="0" aria-label="檢查活動清單"><table class="dashboard-table"><thead><tr><th scope="col">日期</th><th scope="col">檢查項目</th><th scope="col">檢查結果</th><th scope="col">狀態</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+          </section>
+          <section class="dashboard-section" id="trends">
+            <div class="dashboard-section-head"><h2>動態生理指標追蹤</h2></div>
+            <div class="dashboard-metrics" id="charts"></div>
+          </section>
+          <div class="dashboard-lower">
+            <section class="dashboard-section" id="attention">
+              <div class="dashboard-section-head"><h2>待追蹤與異常事項</h2></div>
+              <div class="dashboard-archive" tabindex="0" aria-label="待追蹤與異常事項清單"><table class="dashboard-table"><thead><tr><th scope="col">日期</th><th scope="col">檢查項目</th><th scope="col">檢查結果</th><th scope="col">狀態</th></tr></thead><tbody id="attentionRows"></tbody></table></div>
+            </section>
+            <section class="dashboard-section" id="exam-timeline">
+              <div class="dashboard-section-head"><h2>檢查時間軸</h2></div>
+              <div class="dashboard-timeline" id="timeline" tabindex="0" aria-label="檢查時間軸"></div>
+            </section>
+          </div>
+          <section class="dashboard-section structured-archive-panel" id="archive">
+            <div class="dashboard-section-head"><h2>健康紀錄索引</h2><select class="dashboard-archive-filter" id="category" aria-label="篩選健康紀錄類別"></select></div>
+            <div class="dashboard-archive" tabindex="0" aria-label="健康紀錄索引表格"><table class="dashboard-table"><thead><tr><th scope="col">日期</th><th scope="col">類別</th><th scope="col">檢查項目</th><th scope="col">檢查結果</th><th scope="col">單位</th><th scope="col">參考範圍</th><th scope="col">狀態</th></tr></thead><tbody id="archiveRows"></tbody></table></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <dialog class="metric-dialog" id="metricDialog" aria-labelledby="metricTitle">
+    <div class="metric-modal-head"><h2 id="metricTitle"></h2><form method="dialog"><button class="secondary" type="submit">關閉</button></form></div>
+    <div class="metric-modal-layout">
+      <div class="metric-modal-chart" id="metricChart"></div>
+      <div class="dashboard-archive" tabindex="0" aria-label="每次檢查結果"><table class="dashboard-table"><thead><tr><th scope="col">日期</th><th scope="col">數值</th><th scope="col">參考範圍</th><th scope="col">狀態</th></tr></thead><tbody id="metricRows"></tbody></table></div>
+    </div>
+  </dialog>
+  <script>
+/* DASHBOARD_SCRIPT */
+  </script>
+</body>
+</html>

@@ -7,3 +7,8 @@ data/
 # Local and temporary files
 .check.js
 *.log
+/desktop/build/
+/WebView2/
+/legacy-browser-source.zip
+*.healthcv
+*.profile

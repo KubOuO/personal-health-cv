@@ -15,12 +15,83 @@ namespace HealthCv
         public string Summary { get; set; }
         public List<Record> Records { get; set; }
         public List<Report> Reports { get; set; }
+        public ProfileDetails Details { get; set; }
+        public List<WeightEntry> Weights { get; set; }
+        public List<MedicationEntry> Medications { get; set; }
 
         public Profile()
         {
             Id = Guid.NewGuid().ToString("N");
             Records = new List<Record>();
             Reports = new List<Report>();
+            Details = new ProfileDetails();
+            Weights = new List<WeightEntry>();
+            Medications = new List<MedicationEntry>();
+        }
+
+        internal Profile CopyForUpdate()
+        {
+            var copy = (Profile)MemberwiseClone();
+            copy.Records = new List<Record>(Records);
+            copy.Reports = new List<Report>(Reports);
+            copy.Weights = new List<WeightEntry>(Weights);
+            copy.Medications = new List<MedicationEntry>(Medications);
+            return copy;
+        }
+    }
+
+    public sealed class ProfileDetails
+    {
+        public int? BirthYear { get; set; }
+        public string Sex { get; set; }
+        public decimal? HeightCm { get; set; }
+        public string BloodType { get; set; }
+        public string Allergies { get; set; }
+        public string MedicalHistory { get; set; }
+        public string FamilyHistory { get; set; }
+
+        internal IEnumerable<KeyValuePair<string, string>> DisplayFields(int year)
+        {
+            if (BirthYear.HasValue)
+                yield return new KeyValuePair<string, string>("出生年份", BirthYear + "（約 " + (year - BirthYear.Value) + " 歲）");
+            if (!String.IsNullOrWhiteSpace(Sex)) yield return new KeyValuePair<string, string>("性別", Sex);
+            if (HeightCm.HasValue) yield return new KeyValuePair<string, string>("身高", HeightCm.Value.ToString("0.##") + " cm");
+            if (!String.IsNullOrWhiteSpace(BloodType)) yield return new KeyValuePair<string, string>("血型", BloodType);
+            if (!String.IsNullOrWhiteSpace(Allergies)) yield return new KeyValuePair<string, string>("過敏史", Allergies);
+            if (!String.IsNullOrWhiteSpace(MedicalHistory)) yield return new KeyValuePair<string, string>("慢性病／重大病史", MedicalHistory);
+            if (!String.IsNullOrWhiteSpace(FamilyHistory)) yield return new KeyValuePair<string, string>("家族病史", FamilyHistory);
+        }
+    }
+
+    public sealed class WeightEntry
+    {
+        public string Date { get; set; }
+        public decimal Kg { get; set; }
+        public string Notes { get; set; }
+
+        internal double? Bmi(decimal? heightCm)
+        {
+            if (!heightCm.HasValue || heightCm.Value <= 0) return null;
+            double metres = (double)heightCm.Value / 100;
+            return Math.Round((double)Kg / (metres * metres), 1, MidpointRounding.AwayFromZero);
+        }
+    }
+
+    public sealed class MedicationEntry
+    {
+        public string Name { get; set; }
+        public string Dose { get; set; }
+        public string Frequency { get; set; }
+        public string Purpose { get; set; }
+        public string StartDate { get; set; }
+        public string EndDate { get; set; }
+        public string Physician { get; set; }
+        public string Notes { get; set; }
+
+        internal bool IsCurrent(string today)
+        {
+            return String.CompareOrdinal(StartDate, today) <= 0 &&
+                (String.IsNullOrEmpty(EndDate) || String.CompareOrdinal(EndDate, today) >= 0);
         }
     }
 
@@ -34,6 +105,15 @@ namespace HealthCv
         public string Status { get; set; }
         public string Source { get; set; }
         public string Category { get; set; }
+
+        internal bool NeedsConfirmation { get { return String.IsNullOrWhiteSpace(Status) || Status.Trim() == "待確認"; } }
+
+        internal Record WithStatus(string status)
+        {
+            var updated = (Record)MemberwiseClone();
+            updated.Status = status;
+            return updated;
+        }
 
         public string DisplayCategory()
         {
@@ -99,6 +179,9 @@ namespace HealthCv
                     var profile = json.Deserialize<Profile>(Encoding.UTF8.GetString(plaintext));
                     if (profile == null || profile.Id != id || profile.Records == null || profile.Reports == null)
                         throw new InvalidDataException("健康檔案內容不完整。");
+                    profile.Details = profile.Details ?? new ProfileDetails();
+                    profile.Weights = profile.Weights ?? new List<WeightEntry>();
+                    profile.Medications = profile.Medications ?? new List<MedicationEntry>();
                     yield return profile;
                 }
                 finally { Array.Clear(plaintext, 0, plaintext.Length); }
@@ -107,11 +190,8 @@ namespace HealthCv
 
         public void Save(Profile profile)
         {
-            Guid id;
-            if (!Guid.TryParseExact(profile.Id, "N", out id))
-                throw new InvalidDataException("健康檔案識別碼錯誤。");
+            string path = ProfilePath(profile.Id);
             Directory.CreateDirectory(root);
-            string path = Path.Combine(root, profile.Id + ".profile");
             string temp = Path.Combine(root, Guid.NewGuid().ToString("N") + ".pending");
             byte[] jsonBytes = Encoding.UTF8.GetBytes(json.Serialize(profile));
             try
@@ -125,6 +205,19 @@ namespace HealthCv
                 Array.Clear(jsonBytes, 0, jsonBytes.Length);
                 if (File.Exists(temp)) File.Delete(temp);
             }
+        }
+
+        internal void Delete(Profile profile)
+        {
+            File.Delete(ProfilePath(profile.Id));
+        }
+
+        private string ProfilePath(string id)
+        {
+            Guid parsed;
+            if (!Guid.TryParseExact(id, "N", out parsed))
+                throw new InvalidDataException("健康檔案識別碼錯誤。");
+            return Path.Combine(root, id + ".profile");
         }
     }
 

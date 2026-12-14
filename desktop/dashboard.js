@@ -59,7 +59,15 @@ function renderRows(id, rows, columns, cells, emptyText) {
 
 const badge = record => element('span', 'archive-status ' + statusTone(record), statusText(record));
 const formatResult = record => [record.result, record.unit].filter(Boolean).join(' ');
-const compactCells = record => [record.date, recordButton(record), formatResult(record), badge(record)];
+function compactCells(record) {
+  const status = badge(record);
+  if (!record.canReviewStatus) return [record.date, recordButton(record), formatResult(record), status];
+  const review = element('button', 'archive-status unknown ai-status', '待確認 · AI 判讀');
+  review.type = 'button';
+  review.setAttribute('aria-label', record.date + ' ' + record.item + '，待確認，使用 AI 判讀');
+  review.addEventListener('click', () => send('ai-status:' + record.index));
+  return [record.date, recordButton(record), formatResult(record), review];
+}
 
 function renderArchive() {
   const category = byId('category').value;
@@ -86,7 +94,7 @@ function chartTone(record, bounds) {
   return low || high ? 'out' : 'in';
 }
 
-function renderChart(host, group, interactive) {
+function renderChart(host, group, interactive, measurement = false) {
   const measured = group.records.map(record => ({
     record, time: Date.parse(record.date + 'T00:00:00Z'), bounds: referenceBounds(record.range)
   }));
@@ -152,14 +160,16 @@ function renderChart(host, group, interactive) {
       lastLabel = xx;
     }
   });
-  mark('text', { class: 'dash-axis', x: (left + right) / 2, y: height - 5, 'text-anchor': 'middle' }, '檢查日期');
+  mark('text', { class: 'dash-axis', x: (left + right) / 2, y: height - 5, 'text-anchor': 'middle' }, measurement ? '量測日期' : '檢查日期');
   if (measured.length > 1) mark('polyline', {
     class: 'dash-line', points: measured.map(point => x(point.time) + ',' + y(point.record.value)).join(' ')
   });
   const tooltip = interactive ? element('p', 'chart-tip') : null;
   if (tooltip) tooltip.hidden = true;
   for (const { record, time, bounds } of measured) {
-    const label = [record.date, '數值 ' + formatResult(record), '參考範圍 ' + rangeText(record), '狀態 ' + statusText(record)].join('\n');
+    const label = (measurement
+      ? [record.date, group.name + ' ' + formatResult(record)]
+      : [record.date, '數值 ' + formatResult(record), '參考範圍 ' + rangeText(record), '狀態 ' + statusText(record)]).join('\n');
     const dot = mark('circle', {
       class: 'dash-point dash-' + chartTone(record, bounds), cx: x(time), cy: y(record.value), r: interactive ? 6 : 4
     });
@@ -273,17 +283,92 @@ function renderTimeline() {
   list.scrollTop = scroll;
 }
 
+const familyContent = ['personalFields', 'weightCharts', 'weightRows', 'currentMedicationRows', 'allMedicationRows'];
+
+function familyEdit(kind, index, label) {
+  const button = element('button', 'tide-report-link', '編輯');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.dataset.command = kind + ':' + index;
+  return button;
+}
+
+function renderPersonal(snapshot) {
+  const data = snapshot.personal;
+  const fields = byId('personalFields');
+  const privacy = byId('privacyButton');
+  privacy.textContent = snapshot.masked ? '顯示個人資料' : '屏蔽個人資料';
+  privacy.setAttribute('aria-pressed', String(snapshot.masked));
+  for (const button of document.querySelectorAll('[data-command="details"],[data-command="weight"],[data-command="medication"]'))
+    button.hidden = snapshot.demo || snapshot.masked;
+  for (const section of ['familyWeight', 'familyMedications']) byId(section).hidden = !data;
+  for (const field of familyContent) byId(field).replaceChildren();
+  byId('bmiBasis').textContent = '';
+  if (!data) {
+    byId('medicationHistory').open = false;
+    fields.textContent = '個人資料已屏蔽';
+    return;
+  }
+
+  const values = [...data.fields];
+  if (data.summary) values.push({ label: '健康摘要', value: data.summary });
+  const dl = element('dl', 'personal-fields');
+  for (const { label, value } of values) {
+    const field = element('div');
+    field.append(element('dt', '', label), element('dd', '', value));
+    dl.append(field);
+  }
+  fields.append(values.length ? dl : element('p', '', '尚未填寫基本資料'));
+
+  const hasBmi = data.height != null;
+  byId('bmiHeading').hidden = !hasBmi;
+  byId('weightTrends').hidden = !data.weights.length;
+  byId('bmiBasis').hidden = !hasBmi;
+  if (hasBmi) byId('bmiBasis').textContent = 'BMI 依目前身高 ' + data.height + ' cm 計算。';
+  const metrics = [{ name: '體重', unit: 'kg', key: 'kg' }];
+  if (hasBmi) metrics.push({ name: 'BMI', unit: 'kg/m²', key: 'bmi' });
+  if (data.weights.length) {
+    for (const metric of metrics) {
+      const chart = element('div');
+      chart.append(element('h3', '', metric.name));
+      const plot = element('div');
+      renderChart(plot, {
+        ...metric, records: data.weights.map(entry => ({
+          date: entry.date, result: String(entry[metric.key]), unit: metric.unit, value: entry[metric.key]
+        }))
+      }, true, true);
+      chart.append(plot);
+      byId('weightCharts').append(chart);
+    }
+  }
+  const weightCells = entry => [
+    entry.date, entry.kg, ...(hasBmi ? [entry.bmi == null ? '—' : entry.bmi.toFixed(1)] : []), entry.notes || '—',
+    ...(!snapshot.demo ? [familyEdit('weight', entry.index, '編輯 ' + entry.date + ' 的體重 ' + entry.kg + ' kg')] : [])
+  ];
+  renderRows('weightRows', [...data.weights].reverse(), 3 + Number(hasBmi) + Number(!snapshot.demo), weightCells, '尚無體重紀錄');
+
+  const medicationCells = entry => [
+    entry.name, [entry.dose, entry.frequency].filter(Boolean).join('／') || '—',
+    entry.start + ' ～ ' + (entry.end || '持續中'),
+    [entry.purpose, entry.physician && ('醫師：' + entry.physician), entry.notes].filter(Boolean).join('\n') || '—',
+    ...(!snapshot.demo ? [familyEdit('medication', entry.index, '編輯 ' + entry.name + '（' + entry.start + '）')] : [])
+  ];
+  const medicationColumns = snapshot.demo ? 4 : 5;
+  renderRows('currentMedicationRows', data.medications.filter(entry => entry.current), medicationColumns, medicationCells, '目前沒有用藥紀錄');
+  renderRows('allMedicationRows', data.medications, medicationColumns, medicationCells, '尚無用藥紀錄');
+  for (const heading of document.querySelectorAll('.family-edit')) heading.hidden = snapshot.demo;
+}
+
 function renderProfile(snapshot) {
   version = snapshot.version;
   records = snapshot.records.sort((a, b) => b.date.localeCompare(a.date));
   byId('profileName').textContent = snapshot.name;
-  for (const id of ['notice', 'profileSummary']) {
-    const text = id === 'notice' ? snapshot.notice : snapshot.summary;
-    byId(id).textContent = text || '';
-    byId(id).hidden = !text;
-  }
-  for (const button of document.querySelectorAll('[data-command="import"],[data-command="add"],[data-command="summary"]'))
+  byId('notice').textContent = snapshot.notice || '';
+  byId('notice').hidden = !snapshot.notice;
+  renderPersonal(snapshot);
+  for (const button of document.querySelectorAll('[data-command="import"],[data-command="add"]'))
     button.hidden = snapshot.demo;
+  byId('dashboardApp').querySelector('[data-command="ai"]').hidden = snapshot.masked || snapshot.demo;
   byId('blank').hidden = records.length !== 0;
   byId('healthData').hidden = records.length === 0;
   byId('sectionLinks').hidden = records.length === 0;
@@ -341,7 +426,20 @@ function renderPicker(snapshot) {
     card.innerHTML = '<span class="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span><span></span><svg class="profile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
     card.children[1].textContent = name;
     card.addEventListener('click', () => send('open:' + index));
-    grid.append(card);
+    const entry = element('div', 'profile-entry');
+    const actions = element('div', 'profile-entry-actions');
+    for (const [label, command, className] of [
+      ['重新命名', 'rename-profile', 'profile-rename'],
+      ['刪除', 'delete-profile', 'profile-delete']
+    ]) {
+      const button = element('button', className, label);
+      button.type = 'button';
+      button.setAttribute('aria-label', label + '「' + name + '」');
+      button.addEventListener('click', () => send(command + ':' + index));
+      actions.append(button);
+    }
+    entry.append(card, actions);
+    grid.append(entry);
   });
   showProfileForm(showForm);
   if (!showForm) heading.focus();
@@ -379,8 +477,11 @@ if (bridge) {
       if (metricDialog.open) metricDialog.close();
       records = [];
       byId('profileName').textContent = '';
-      byId('profileSummary').textContent = '';
-      for (const id of ['activityRows', 'attentionRows', 'archiveRows', 'timeline', 'charts', 'core', 'activityChart', 'metricChart', 'metricRows', 'metricTitle'])
+      byId('bmiBasis').textContent = '';
+      byId('medicationHistory').open = false;
+      byId('category').replaceChildren();
+      for (const id of ['activityRows', 'attentionRows', 'archiveRows', 'timeline', 'charts', 'core', 'activityChart', 'metricChart',
+        'metricRows', 'metricTitle', 'recordCount', 'attentionCount', 'period', 'notice', ...familyContent])
         byId(id).replaceChildren();
       renderPicker(snapshot);
     }

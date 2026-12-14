@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>人體互動模型｜三版解剖圖示意</title>
+  <style>
+    :root{font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;color:#24333b;background:#e9edf0;line-height:1.5}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .page{max-width:1500px;margin:0 auto;padding:32px clamp(18px,4vw,64px) 60px}
+    .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
+    .eyebrow{margin:0 0 8px;font-size:11px;letter-spacing:.16em;color:#237885;font-weight:800}
+    h1{margin:0;font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.05;color:#183843}
+    .intro p{max-width:650px;margin:12px 0 0;color:#5f7077;font-size:14px}
+    .guard{border:1px solid #c5d2d6;background:#f7fafb;border-radius:12px;color:#52656c;padding:12px 14px;min-width:230px;font-size:12px}
+    .guard strong{display:block;color:#1e5f6a;margin-bottom:3px}
+    .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .option{background:#fff;border:1px solid #d9e1e3;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(28,52,61,.08);display:flex;flex-direction:column;min-width:0;transition:border-color .2s,transform .2s,box-shadow .2s}
+    .option:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(28,52,61,.13)}
+    .option.selected{border-color:#197b86;box-shadow:0 0 0 3px #c5eff0,0 18px 34px rgba(28,52,61,.15)}
+    .option-head{padding:18px 20px 14px;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+    .option-code{font-size:12px;font-weight:800;color:#277986;letter-spacing:.12em}
+    .option h2{font-size:20px;line-height:1.2;margin:3px 0 4px;color:#17343e}
+    .option .desc{font-size:12px;color:#68777d;margin:0}
+    .signal{font-size:10px;border-radius:999px;padding:5px 8px;color:#2d6872;background:#e7f5f5;white-space:nowrap}
+    .preview{position:relative;min-height:480px;border-top:1px solid #e7ecee;border-bottom:1px solid #e7ecee;overflow:hidden}
+    .preview svg{display:block;width:100%;height:480px}
+    .option-foot{padding:14px 20px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .option-foot small{color:#728188;font-size:11px;line-height:1.35}
+    button{font:inherit;cursor:pointer}
+    .choose{border:1px solid #197b86;background:#fff;color:#196975;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+    .choose:hover,.choose:focus-visible{background:#197b86;color:#fff;outline:none}
+    .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;color:#65767d;font-size:11px}
+    .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .decision{margin-top:24px;border:1px dashed #a9c4c8;background:#f5fbfb;border-radius:12px;padding:14px 16px;color:#52666d;font-size:13px}
+    .decision strong{color:#1d6670}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    /* Shared anatomy primitives */
+    .skin{fill:#f0c9ad;stroke:#b8876b;stroke-width:2}.skin-shadow{fill:#dca68b;opacity:.38}.bone{fill:none;stroke:#f8f1e6;stroke-width:4;stroke-linecap:round;opacity:.8}.spine{stroke:#d4b7a3;stroke-width:2.5;stroke-dasharray:3 3;fill:none}.organ{stroke-width:1.5}.heart{fill:#e75d68;stroke:#a83348}.lung{fill:#e595ae;stroke:#9d4a75}.liver{fill:#c9784d;stroke:#78412e}.stomach{fill:#dda17c;stroke:#965c4e}.kidney{fill:#bd7ca0;stroke:#713e6e}.intestine{fill:none;stroke:#c87f7d;stroke-width:4}.leader{fill:none;stroke:#6f7b7f;stroke-width:1.2}.pin{fill:#fff;stroke:#53636a;stroke-width:1.5}.label{fill:#34464c;font-size:12px;font-weight:700}.muted{fill:#7a898e;font-size:10px}.zone{fill:#edf6f5;stroke:#2d8290;stroke-width:1.2}.zone.active{fill:#ffe6d3;stroke:#b65e45}.dot{fill:#237885}.tiny{font-size:9px;letter-spacing:.08em;fill:#769097}
+
+    /* A — paper atlas */
+    .paper{background:#fcfaf5}.paper-grid{stroke:#e8dfd1;stroke-width:1}.paper .body-outline{fill:#f7eadb;stroke:#b68f76;stroke-width:2}.paper .organ{filter:drop-shadow(0 2px 1px rgba(116,79,62,.12))}.paper .leader{stroke:#8b7a70}.paper .label{fill:#4a3931}.paper .callout{fill:#fffdf9;stroke:#dacdc1;stroke-width:1}.paper .map-title{fill:#75655b;font-size:10px;letter-spacing:.14em;font-weight:800}.paper .scale{stroke:#937a6c;stroke-width:1.5}.paper .scale-text{fill:#937a6c;font-size:8px}
+
+    /* B — scan room */
+    .scan{background:#071924}.scan .grid{stroke:#1e5165;stroke-width:1;opacity:.55}.scan .body-outline{fill:rgba(13,67,82,.42);stroke:#65e7e8;stroke-width:2.1;filter:drop-shadow(0 0 5px #40cbd1)}.scan .bone{stroke:#bafcff;opacity:.76}.scan .spine{stroke:#5bd2d6}.scan .organ{filter:drop-shadow(0 0 5px rgba(74,227,223,.65))}.scan .heart{fill:#ff657d;stroke:#ffb8bc}.scan .lung{fill:#e678ab;stroke:#ffc4d4}.scan .liver{fill:#f0a35f;stroke:#ffd999}.scan .stomach{fill:#efa37c;stroke:#ffe2b6}.scan .kidney{fill:#b17bd4;stroke:#e8caff}.scan .intestine{stroke:#61e5dc}.scan .leader{stroke:#71dfe7;stroke-dasharray:3 2}.scan .pin{fill:#082635;stroke:#78eef0}.scan .label{fill:#d8ffff}.scan .muted,.scan .tiny{fill:#7fb7c2}.scan .scan-panel{fill:#0c293a;stroke:#1f687d}.scan .scan-value{fill:#d4ffff;font-size:22px;font-weight:800}.scan .scan-label{fill:#7fc6d0;font-size:10px;letter-spacing:.08em}.scan .rail{stroke:#4bc6cf;stroke-width:2}.scan .rail-dot{fill:#ff9d8c;stroke:#fff0ed;stroke-width:1}
+
+    /* C — clinical split */
+    .split{background:#f3f6f5}.split .body-outline{fill:#edf2ef;stroke:#71908c;stroke-width:2}.split .organ{filter:drop-shadow(0 2px 1px rgba(46,76,70,.16))}.split .leader{stroke:#6a8a84}.split .label{fill:#284841}.split .side-panel{fill:#fff;stroke:#d6e2df}.split .side-title{fill:#1d5d55;font-size:14px;font-weight:800}.split .side-copy{fill:#6c7d78;font-size:10px}.split .metric-box{fill:#f3f8f5;stroke:#d8e8e0}.split .metric-label{fill:#6e817a;font-size:9px}.split .metric-value{fill:#1d5d55;font-size:18px;font-weight:800}.split .status{fill:#267a69}.split .side-rule{stroke:#d7e4e0}.split .zoom-ring{fill:none;stroke:#2b897c;stroke-width:2;stroke-dasharray:4 3}.split .zoom-line{stroke:#2b897c;stroke-width:1.5;fill:none}
+
+    @media(max-width:1100px){.options{grid-template-columns:1fr 1fr}.option:last-child{grid-column:1/-1}.option:last-child .preview{min-height:430px}.option:last-child .preview svg{height:430px}}
+    @media(max-width:700px){.page{padding:22px 14px 38px}.intro{display:block}.guard{margin-top:16px}.options{display:block}.option{margin-bottom:18px}.preview,.preview svg{min-height:430px;height:430px}.option-foot{align-items:flex-start;flex-direction:column}.choose{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">ANATOMY MODEL / DESIGN OPTIONS</p>
+        <h1>人體互動解剖圖：三版視覺示意</h1>
+        <p>先比較解剖圖的閱讀方式，再決定要把哪一版套用到 Health CV。三版都以成人前視比例、頭／胸／腹分區、器官標線與檢查資料連結為基礎。</p>
+      </div>
+      <aside class="guard"><strong>目前不會修改原模型</strong>這一頁是獨立示意稿；選定方案後，才會重新設計 index.html 的互動人體圖。</aside>
+    </header>
+
+    <section class="options" aria-label="三個人體解剖圖設計方案">
+      <article class="option" data-option="A">
+        <header class="option-head"><div><div class="option-code">方案 A · ATLAS PAPER</div><h2>紙本醫學圖譜</h2><p class="desc">最接近 Astra 的清晰解剖閱讀感</p></div><span class="signal">穩定、易列印</span></header>
+        <div class="preview paper">
+          <svg viewBox="0 0 420 480" role="img" aria-label="方案 A 紙本醫學圖譜示意">
+            <path class="paper-grid" d="M26 60H394M26 420H394M52 24V456M368 24V456"/>
+            <text class="map-title" x="24" y="31">ANTERIOR VIEW / ORGAN ATLAS</text>
+            <g transform="translate(105 40)">
+              <circle class="body-outline" cx="105" cy="37" r="28"/><path class="body-outline" d="M78 64Q51 73 45 113L54 218Q58 263 78 304L64 382Q72 401 90 399L105 332L120 399Q138 401 146 382L132 304Q152 263 156 218L165 113Q159 73 132 64Z"/>
+              <path class="bone" d="M105 70V284M75 116Q105 128 135 116M73 147Q105 158 137 147M73 178Q105 187 137 178"/><path class="spine" d="M105 137V292"/>
+              <path class="lung organ" d="M84 129Q62 116 62 151L68 183Q75 198 96 178L98 143Z"/><path class="lung organ" d="M126 129Q148 116 148 151L142 183Q135 198 114 178L112 143Z"/>
+              <path class="heart organ" d="M105 148C95 132 78 143 87 158L105 182L123 158C132 143 115 132 105 148Z"/>
+              <path class="liver organ" d="M70 195Q106 179 145 195L137 222Q105 236 73 220Z"/><path class="stomach organ" d="M130 221Q151 213 151 237Q148 258 128 250Q118 239 130 221Z"/><path class="kidney organ" d="M83 242Q68 231 67 248Q69 267 86 258Z"/><path class="kidney organ" d="M127 242Q142 231 143 248Q141 267 124 258Z"/>
+              <path class="intestine" d="M83 268Q102 254 125 270T129 302Q105 314 81 300T83 268Z"/>
+              <circle class="pin" cx="78" cy="145" r="4"/><circle class="pin" cx="124" cy="154" r="4"/><circle class="pin" cx="143" cy="205" r="4"/><circle class="pin" cx="129" cy="238" r="4"/><circle class="pin" cx="128" cy="281" r="4"/>
+              <path class="leader" d="M78 145H-10V120M124 154H195V126M143 205H207V192M129 238H203V226M128 281H204V274"/>
+              <text class="label" x="-74" y="116">肺部</text><text class="label" x="198" y="122">心臟</text><text class="label" x="211" y="189">肝臟</text><text class="label" x="208" y="223">腎臟</text><text class="label" x="210" y="271">腸道</text>
+            </g>
+            <rect class="callout" x="22" y="426" width="376" height="33" rx="7"/><text class="muted" x="34" y="447">點擊器官 → 右側開啟檢查日期、結果與完整報告</text>
+          </svg>
+        </div>
+        <footer class="option-foot"><small>適合：醫師快速閱讀、列印 CV、教學與長期保存</small><button class="choose" type="button">暫選方案 A</button></footer>
+      </article>
+
+      <article class="option" data-option="B">
+        <header class="option-head"><div><div class="option-code">方案 B · SCAN ROOM</div><h2>科技掃描室</h2><p class="desc">深色背景＋發光器官＋即時狀態</p></div><span class="signal">辨識度最高</span></header>
+        <div class="preview scan">
+          <svg viewBox="0 0 420 480" role="img" aria-label="方案 B 科技掃描室示意">
+            <defs><radialGradient id="scanHalo"><stop stop-color="#2cbed0" stop-opacity=".33"/><stop offset="1" stop-color="#2cbed0" stop-opacity="0"/></radialGradient></defs>
+            <path class="grid" d="M0 70H420M0 140H420M0 210H420M0 280H420M0 350H420M0 420H420M70 0V480M140 0V480M210 0V480M280 0V480M350 0V480"/>
+            <circle fill="url(#scanHalo)" cx="184" cy="215" r="175"/><text class="tiny" x="18" y="26">ANATOMY SCAN · LIVE VIEW</text><text class="tiny" x="317" y="26">ZOOM 1.0×</text>
+            <g transform="translate(92 36)"><circle class="body-outline" cx="100" cy="37" r="28"/><path class="body-outline" d="M73 64Q46 73 40 113L49 218Q53 263 73 304L59 382Q67 401 85 399L100 332L115 399Q133 401 141 382L127 304Q147 263 151 218L160 113Q154 73 127 64Z"/>
+              <path class="bone" d="M100 70V284M72 111Q100 126 128 111M70 145Q100 158 130 145M70 180Q100 190 130 180"/><path class="spine" d="M100 136V293"/>
+              <path class="lung organ" d="M79 129Q57 116 57 151L63 183Q70 198 91 178L93 143Z"/><path class="lung organ" d="M121 129Q143 116 143 151L137 183Q130 198 109 178L107 143Z"/><path class="heart organ" d="M100 148C90 132 73 143 82 158L100 182L118 158C127 143 110 132 100 148Z"/><path class="liver organ" d="M65 195Q101 179 140 195L132 222Q100 236 68 220Z"/><path class="stomach organ" d="M125 221Q146 213 146 237Q143 258 123 250Q113 239 125 221Z"/><path class="kidney organ" d="M78 242Q63 231 62 248Q64 267 81 258Z"/><path class="kidney organ" d="M122 242Q137 231 138 248Q136 267 119 258Z"/><path class="intestine" d="M78 268Q97 254 120 270T124 302Q100 314 76 300T78 268Z"/>
+              <circle class="pin" cx="100" cy="164" r="4"/><circle class="pin" cx="100" cy="207" r="4"/><circle class="pin" cx="122" cy="250" r="4"/>
+              <path class="leader" d="M100 164H-3M100 207H-3M122 250H172"/><text class="label" x="-68" y="160">HEART</text><text class="label" x="-68" y="202">LIVER</text><text class="label" x="178" y="246">KIDNEY</text>
+            </g>
+            <rect class="scan-panel" x="270" y="78" width="126" height="112" rx="8"/><text class="scan-label" x="284" y="98">SELECTED ORGAN</text><text class="scan-value" x="284" y="128">HEART</text><text class="scan-label" x="284" y="150">CHECKS</text><text class="scan-value" x="284" y="177">03</text>
+            <path class="rail" d="M24 430H396"/><circle class="rail-dot" cx="82" cy="430" r="5"/><circle class="rail-dot" cx="215" cy="430" r="5"/><circle class="rail-dot" cx="345" cy="430" r="5"/><text class="tiny" x="66" y="452">2024</text><text class="tiny" x="199" y="452">2025</text><text class="tiny" x="329" y="452">2026</text>
+          </svg>
+        </div>
+        <footer class="option-foot"><small>適合：螢幕操作、快速辨識異常、讓互動模型更有科技感</small><button class="choose" type="button">暫選方案 B</button></footer>
+      </article>
+
+      <article class="option" data-option="C">
+        <header class="option-head"><div><div class="option-code">方案 C · CLINICAL SPLIT</div><h2>臨床分欄檢視</h2><p class="desc">左側人體定位，右側器官與檢查摘要</p></div><span class="signal">資訊密度最高</span></header>
+        <div class="preview split">
+          <svg viewBox="0 0 420 480" role="img" aria-label="方案 C 臨床分欄檢視示意">
+            <text class="tiny" x="22" y="28">BODY MAP</text><text class="tiny" x="264" y="28">ORGAN DETAILS</text><path class="side-rule" d="M246 14V466"/>
+            <g transform="translate(40 47)"><circle class="body-outline" cx="88" cy="37" r="28"/><path class="body-outline" d="M61 64Q34 73 28 113L37 218Q41 263 61 304L47 382Q55 401 73 399L88 332L103 399Q121 401 129 382L115 304Q135 263 139 218L148 113Q142 73 115 64Z"/><path class="bone" d="M88 70V284"/><path class="lung organ" d="M67 129Q45 116 45 151L51 183Q58 198 79 178L81 143Z"/><path class="lung organ" d="M109 129Q131 116 131 151L125 183Q118 198 97 178L95 143Z"/><path class="heart organ" d="M88 148C78 132 61 143 70 158L88 182L106 158C115 143 98 132 88 148Z"/><path class="liver organ" d="M53 195Q89 179 128 195L120 222Q88 236 56 220Z"/><path class="stomach organ" d="M113 221Q134 213 134 237Q131 258 111 250Q101 239 113 221Z"/><path class="kidney organ" d="M66 242Q51 231 50 248Q52 267 69 258Z"/><path class="kidney organ" d="M110 242Q125 231 126 248Q124 267 107 258Z"/><path class="intestine" d="M66 268Q85 254 108 270T112 302Q88 314 64 300T66 268Z"/><circle class="zoom-ring" cx="88" cy="161" r="25"/><path class="zoom-line" d="M113 176L180 140"/><text class="muted" x="38" y="430">成人前視圖</text><text class="muted" x="38" y="446">點選器官後聚焦</text></g>
+            <rect class="side-panel" x="263" y="50" width="137" height="82" rx="8"/><text class="side-title" x="276" y="76">心臟 HEART</text><text class="side-copy" x="276" y="97">3 次檢查 · 最近 2026.10</text><circle class="status" cx="280" cy="116" r="4"/><text class="side-copy" x="290" y="120">正常範圍內</text>
+            <rect class="metric-box" x="263" y="150" width="64" height="60" rx="7"/><text class="metric-label" x="274" y="170">心電圖</text><text class="metric-value" x="274" y="195">正常</text><rect class="metric-box" x="336" y="150" width="64" height="60" rx="7"/><text class="metric-label" x="347" y="170">心超音波</text><text class="metric-value" x="347" y="195">追蹤</text>
+            <path class="side-rule" d="M263 231H400"/><text class="side-title" x="263" y="255">檢查紀錄</text><circle class="status" cx="272" cy="279" r="4"/><text class="side-copy" x="283" y="283">2026.10 · 心電圖</text><circle class="status" cx="272" cy="306" r="4"/><text class="side-copy" x="283" y="310">2025.07 · 心臟超音波</text><circle fill="#c79034" cx="272" cy="333" r="4"/><text class="side-copy" x="283" y="337">2024.03 · 心臟 CT</text><rect class="side-panel" x="263" y="364" width="137" height="64" rx="8"/><text class="side-copy" x="276" y="387">查看完整報告</text><text class="side-title" x="276" y="411">→ 展開全文</text>
+          </svg>
+        </div>
+        <footer class="option-foot"><small>適合：醫師工作台、器官逐層展開、同時看摘要與歷史紀錄</small><button class="choose" type="button">暫選方案 C</button></footer>
+      </article>
+    </section>
+
+    <div class="legend" aria-label="示意圖說明"><span><i style="background:#267a69"></i>正常</span><span><i style="background:#c79034"></i>追蹤</span><span><i style="background:#c94b52"></i>異常／需確認</span><span>圖中資料皆為虛構示意</span></div>
+    <div class="decision" id="decision"><strong>下一步：</strong>請先比較三版的閱讀感；你選定 A、B 或 C 後，我再把該方向做成真正可點擊、可縮放、可開啟檢查報告的互動人體模型。</div>
+  </main>
+  <script>
+    const decision = document.querySelector('#decision');
+    document.querySelectorAll('.choose').forEach(button => {
+      button.addEventListener('click', () => {
+        const option = button.closest('.option');
+        document.querySelectorAll('.option').forEach(item => item.classList.remove('selected'));
+        option.classList.add('selected');
+        decision.innerHTML = '<strong>已暫選：</strong>' + option.dataset.option + ' · ' + option.querySelector('h2').textContent + '。你確認後，我才會將此方向套用到互動人體模型。';
+      });
+    });
+  </script>
+</body>
+</html>
